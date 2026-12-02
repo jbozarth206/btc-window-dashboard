@@ -1,5 +1,5 @@
 /* Offline shell + last-known-data fallback. Bump VERSION to force clients to refresh the shell. */
-const VERSION = 'v1';
+const VERSION = 'v2';
 const SHELL = ['./', 'index.html', 'app.js', 'style.css', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/apple-touch-icon.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open('shell-' + VERSION).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => !k.endsWith(VERSION) && !k.startsWith('data-')).map(k => caches.delete(k)))).then(() => self.clients.claim())); });

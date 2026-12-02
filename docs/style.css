@@ -63,3 +63,6 @@ footer{padding:10px 14px 24px;color:var(--dim);font-size:10.5px;text-align:cente
   .chartbox{height:230px}.chartbox.live{height:300px}.two{grid-template-columns:1fr 1fr}
   .livegrid{grid-template-columns:repeat(4,1fr)}.val.big{font-size:26px}
 }
+/* phone tweaks: tighter tables, wrapping chips */
+.chip{white-space:normal}
+@media (max-width:520px){.tbl{font-size:10.5px}.tbl td,.tbl th{padding:5px 3px}.tbl td:first-child{white-space:normal;max-width:112px;line-height:1.2}}
