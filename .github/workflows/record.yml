@@ -5,7 +5,7 @@ name: record
 #   daily (when >20h old, ~5-8 min): history aggregates + 30-day backtest          -> data branch
 on:
   schedule:
-    - cron: '*/10 * * * *'
+    - cron: '4,14,24,34,44,54 * * * *'
   workflow_dispatch:
     inputs:
       force_daily:
