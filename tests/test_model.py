@@ -124,3 +124,18 @@ class ForwardTickTests(unittest.TestCase):
                 self.assertEqual(len({r["h"] for r in rows}), len(rows))   # every row has its own chained hash
         finally:
             ghrun.settled_since, ghrun.coinbase_map, ghrun.kalshi_map = orig
+
+
+
+class CoverageCountsTests(unittest.TestCase):
+    def test_elapsed_is_wall_clock_not_log_size(self):
+        from btcwin.ghrun import coverage_counts
+        start = 1_000_000_000
+        # first window (open=start) settles at start+900
+        self.assertEqual(coverage_counts(start, start + 899, 0)["windows_elapsed"], 0)
+        self.assertEqual(coverage_counts(start, start + 900, 0)["windows_elapsed"], 1)
+        self.assertEqual(coverage_counts(start, start + 900, 0)["missed"], 1)
+        self.assertEqual(coverage_counts(start, start + 15 * 900, 2),
+                         {"windows_logged": 2, "windows_elapsed": 15, "missed": 13})
+        # a caught-up log hides nothing
+        self.assertEqual(coverage_counts(start, start + 15 * 900, 15)["missed"], 0)

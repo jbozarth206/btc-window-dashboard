@@ -111,8 +111,12 @@ def read_trades(path):
     return rows
 
 
-def settled_since(start_ts, max_pages=8):
-    """Settled windows opened at/after start_ts, oldest first."""
+def settled_since(start_ts, max_pages=40):
+    """Every settled KXBTC15M window opened at/after start_ts, oldest first.
+
+    Pages newest-first until a page's oldest open is before start_ts. The page cap is only a
+    safety brake (~8000 markets); do not stop early while we are still inside the test window.
+    """
     found = {}
     pages = 0
     for page in kalshi.iter_markets(page_limit=200, series_ticker=config.SERIES, status="settled"):
@@ -120,9 +124,23 @@ def settled_since(start_ts, max_pages=8):
         for m in page:
             if m["result"] in ("yes", "no") and m["open_ts"] and m["open_ts"] >= start_ts:
                 found[m["ticker"]] = m
-        if (page and min(m["open_ts"] or 1e18 for m in page) < start_ts) or pages >= max_pages:
+        oldest = min((m["open_ts"] or 0) for m in page) if page else 0
+        if oldest and oldest < start_ts:
+            break
+        if pages >= max_pages:
+            log("settled_since: hit page cap", max_pages, "with", len(found), "windows")
             break
     return sorted(found.values(), key=lambda m: m["open_ts"])
+
+
+def coverage_counts(start_ts, now, logged):
+    """How many 15-min windows have already closed since start_ts, vs how many we logged.
+
+    Wall-clock: a window that opens at start_ts settles at start_ts+900, so at time `now`
+    the settled count is max(0, (now-start_ts)//900). Independent of the log, so gaps show up.
+    """
+    elapsed = max(0, int((now - start_ts) // 900))
+    return {"windows_logged": int(logged), "windows_elapsed": elapsed, "missed": max(0, elapsed - int(logged))}
 
 
 def forward_tick(out):
@@ -216,7 +234,7 @@ def build_summary(out, start, strategies, rows):
         })
         curves[st["id"]] = pts[-700:]
     logged = len({r["t"] for r in rows})
-    elapsed_windows = max(0, int((now - 60 - start["start_ts"]) // 900) - 0)
+    cov = coverage_counts(start["start_ts"], now, logged)
     recent = [r for r in rows if r["s"] == "dist5"][-40:]
     recent = [{k: r.get(k) for k in ("t", "o", "res", "strike", "final", "status", "took", "side", "entry", "fee", "p", "pm", "edge", "win", "net", "cum")} for r in recent]
     d = next((x for x in res if x["id"] == "dist5"), None)
@@ -227,11 +245,13 @@ def build_summary(out, start, strategies, rows):
         evidence = "Default strategy net P&L per trade is positive with the 95% interval above zero so far - keep going, re-check the control."
     else:
         evidence = "Default strategy is not distinguishable from a loss/zero after fees (95% interval includes or sits below zero)."
+    if cov["missed"]:
+        evidence += f" Coverage gap: logged {cov['windows_logged']} of {cov['windows_elapsed']} settled windows ({cov['missed']} missed)."
     summary = {
         "generated_ts": int(now), "start_ts": start["start_ts"], "goal_end_ts": start["start_ts"] + GOAL_DAYS * 86400,
         "days_elapsed": round(max(0, now - start["start_ts"]) / 86400, 3), "goal_days": GOAL_DAYS,
         "strategies_sha256": start["strategies_sha256"], "code_sha": start["code_sha"], "chain_head": rows[-1]["h"] if rows else None,
-        "coverage": {"windows_logged": logged, "windows_elapsed": elapsed_windows, "missed": max(0, elapsed_windows - logged - 1)},
+        "coverage": cov,
         "paper_only": True, "evidence": evidence, "strategies": res, "curves": curves, "recent": recent,
         "assumptions": "1 contract/trade at the Kalshi 1-min candle close ask at the decision minute (not a tick-level fill), taker fee ~ceil(7%*p*(1-p)), Coinbase 1-min price proxy for the settlement index, no slippage.",
     }

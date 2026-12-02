@@ -47,8 +47,10 @@ Changing the rules after the start makes the logger refuse to run - restart deli
 Stable summary URL: `https://raw.githubusercontent.com/jbozarth206/btc-window-dashboard/data/forward/summary.json`
 (GitHub's CDN may cache it up to ~5 min).
 
-Limits: scheduled workflows are best-effort (runs can be delayed or skipped; missed windows are still logged on
-the next run because replay uses candles, and `coverage.missed` shows any gaps); the market quote in the app is a
+Limits: GitHub scheduled workflows are best-effort and on this repo the `schedule` event did not fire at all for many
+hours, so a cron/loop on the project box also dispatches the same workflow every ~10 minutes. Missed windows are still
+logged on the next run because replay uses 1-minute candles, and `coverage.missed` is wall-clock (elapsed vs logged),
+so gaps are visible; the market quote in the app is a
 snapshot, not tick-level; if the repo is inactive for 60 days GitHub pauses schedules (the bot's commits count as activity).
 
 ---
