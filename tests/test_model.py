@@ -94,3 +94,33 @@ class ForwardLogicTests(unittest.TestCase):
 
     def test_missing_quote(self):
         self.assertEqual(self.ghrun.decide(self.st, self.open_ts, self.cm, {})["status"], "no_quote")
+
+
+class ForwardTickTests(unittest.TestCase):
+    def test_idempotent_append_and_chain(self):
+        import tempfile, time as _t
+        from pathlib import Path
+        from btcwin import ghrun
+        base = int(_t.time() // 900 * 900 + 900)
+        wins = [{"ticker": f"T{i}", "open_ts": base + 900 * i, "close_ts": base + 900 * (i + 1), "result": "yes",
+                 "strike": 60000.0, "final": 60010.0} for i in range(3)]
+        def cm(a, b):
+            return {a + 60 * k: (60000.0 + (k % 3), 60000.0 + (k % 3) + 1) for k in range((b - a) // 60 + 1)}
+        def kb(ticker, o, c):
+            return {o + 60 * m: {"end_ts": o + 60 * m, "yes_bid": 0.55, "yes_ask": 0.57, "price": 0.56} for m in range(1, 16)}
+        avail = [wins[0]]
+        orig = (ghrun.settled_since, ghrun.coinbase_map, ghrun.kalshi_map)
+        ghrun.settled_since = lambda s, max_pages=8: list(avail); ghrun.coinbase_map = cm; ghrun.kalshi_map = kb
+        try:
+            with tempfile.TemporaryDirectory() as d:
+                _, strategies, rows = ghrun.forward_tick(d)
+                self.assertEqual(len(rows), len(strategies))
+                _, _, rows = ghrun.forward_tick(d)                     # second run: nothing new
+                self.assertEqual(len(rows), len(strategies))
+                avail.append(wins[1]); avail.append(wins[2])
+                _, _, rows = ghrun.forward_tick(d)                     # catches up on missed windows
+                self.assertEqual(len(rows), 3 * len(strategies))
+                self.assertEqual(len(ghrun.read_trades(Path(d) / "forward" / "trades.jsonl")), 3 * len(strategies))
+                self.assertEqual(len({r["h"] for r in rows}), len(rows))   # every row has its own chained hash
+        finally:
+            ghrun.settled_since, ghrun.coinbase_map, ghrun.kalshi_map = orig

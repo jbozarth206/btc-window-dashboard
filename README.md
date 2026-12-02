@@ -41,6 +41,7 @@ Coinbase's 1-minute candles *truncated at the decision minute* (unit-tested: fut
 Rows go to `forward/trades.jsonl` (append-only, each row hash-chained to the previous one; git history is the audit
 trail). Compact summary: `forward/summary.json`. Strategies: default (distance model, minute 5, every window),
 min-5 / min-10 / min-12 edge ≥ 3¢ filters, and a control that just buys the market favorite.
+A window logs as `no_quote` when the quote is missing *or* the entry price would be above 99¢ (no trade is possible there).
 Changing the rules after the start makes the logger refuse to run - restart deliberately by deleting `forward/` on the data branch.
 
 Stable summary URL: `https://raw.githubusercontent.com/jbozarth206/btc-window-dashboard/data/forward/summary.json`

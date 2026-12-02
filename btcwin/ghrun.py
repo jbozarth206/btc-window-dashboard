@@ -143,7 +143,7 @@ def forward_tick(out):
 
     trades_p = out / "forward" / "trades.jsonl"
     rows = read_trades(trades_p)
-    done = {r["ticker"] for r in rows}
+    done = {r["t"] for r in rows}
     cum = {}
     last_h = "genesis"
     for r in rows:
