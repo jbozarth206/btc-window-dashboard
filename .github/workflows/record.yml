@@ -1,0 +1,47 @@
+name: record
+
+# Paper-trading data collector for the BTC window PWA. Public data only - no secrets, no orders.
+#   tick  (every run, ~1 min):  forward paper-test log + current-window snapshot  -> data branch
+#   daily (when >20h old, ~5-8 min): history aggregates + 30-day backtest          -> data branch
+on:
+  schedule:
+    - cron: '*/10 * * * *'
+  workflow_dispatch:
+    inputs:
+      force_daily:
+        description: 'Re-run the daily history + backtest now'
+        type: boolean
+        default: false
+
+concurrency:
+  group: record
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  record:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      TZ_NAME: America/New_York
+      PYTHONUNBUFFERED: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          ref: data
+          path: ghdata
+      - name: tick - forward paper log + snapshot
+        run: python3 -m btcwin.ghrun tick --out ghdata
+      - name: commit tick data
+        run: bash scripts/commit_data.sh "tick"
+      - name: daily - history + backtest (skips unless due)
+        continue-on-error: true
+        env:
+          DATA_DIR: /tmp/btcdb
+          FORCE: ${{ inputs.force_daily && '--force' || '' }}
+        run: python3 -m btcwin.ghrun daily --out ghdata $FORCE
+      - name: commit daily data
+        run: bash scripts/commit_data.sh "daily"

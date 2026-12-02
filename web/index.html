@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0d10">
+<title>BTC // KXBTC15M — paper-trading window recorder</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <div class="logo">BTC <span>//</span> <b id="series">KXBTC15M</b></div>
+    <div class="paper" title="No real orders. No Kalshi account. No API keys. Public data only.">PAPER TRADING ONLY</div>
+  </div>
+  <div class="stat">
+    <div class="lbl" title="Median of the live exchange feeds (Coinbase, Kraken, Bitstamp, Gemini) - our stand-in for the CF Benchmarks index Kalshi settles on">BTC · STAND-IN</div>
+    <div class="val big" id="spot">—</div>
+    <div class="sub" id="spot-sub">&nbsp;</div>
+  </div>
+  <div class="stat">
+    <div class="lbl">WINDOW CLOSES IN</div>
+    <div class="val big" id="countdown">--:--</div>
+    <div class="sub" id="ticker">waiting for the recorder…</div>
+  </div>
+  <div class="stat">
+    <div class="lbl">YES (UP) COSTS</div>
+    <div class="val big" id="yes">—</div>
+    <div class="sub" id="chance">market's chance of up</div>
+  </div>
+  <div class="stat right">
+    <div class="lbl"><span id="tz">ET</span> TIME</div>
+    <div class="val big" id="clock">--:--:--</div>
+    <div class="pill" id="pill"><i></i><span>CONNECTING</span></div>
+  </div>
+</header>
+
+<div class="strip" id="strip"></div>
+
+<main class="grid">
+<div class="col l">
+  <section class="panel chart">
+    <div class="ph"><span>BTC LIVE · LAST <b id="range-lbl">90</b> MIN</span>
+      <span class="ranges"><button data-m="30">30m</button><button data-m="90" class="on">90m</button><button data-m="240">4h</button></span>
+      <span class="right" id="feeds-live">— FEEDS LIVE</span></div>
+    <div class="cv"><canvas id="c-chart"></canvas></div>
+    <div class="chips" id="chips"></div>
+  </section>
+  <section class="panel ring">
+    <div class="ph"><span>WHEN DOES IT GO UP?</span><span class="right" id="ring-sub">around the ring = time of day · rings = day of week</span></div>
+    <div class="ringrow">
+      <div class="ringwrap"><canvas id="c-ring"></canvas><div id="ring-tip" class="tip"></div></div>
+      <div class="bars">
+        <div class="bt">UP-RATE BY HOUR <small id="hour-note"></small></div>
+        <div class="cv sm"><canvas id="c-hour"></canvas></div>
+        <div class="bt">UP-RATE BY DAY</div>
+        <div class="cv sm"><canvas id="c-dow"></canvas></div>
+        <div class="legend"><i class="g"></i>Up <i class="r"></i>Down <i class="o"></i>now · spikes = distance from 50%</div>
+      </div>
+    </div>
+  </section>
+  <section class="panel model">
+    <div class="ph"><span>PAPER MODEL · BACKTEST <b class="tagpaper">PAPER ONLY</b></span><span class="right" id="bt-sub"></span></div>
+    <div class="mrow">
+      <div class="mcol">
+        <div class="bt">CUMULATIVE PAPER P&amp;L (after fees, 1 contract)</div>
+        <div class="cv md"><canvas id="c-pnl"></canvas></div>
+      </div>
+      <div class="mcol narrow">
+        <div class="bt">CALIBRATION vs MARKET</div>
+        <div class="cv md"><canvas id="c-cal"></canvas></div>
+      </div>
+      <div class="mcol wide">
+        <table class="tbl" id="tbl-models"></table>
+        <div class="bt" style="margin-top:8px">DECISION-TIME SENSITIVITY <small>(primary model)</small></div>
+        <table class="tbl" id="tbl-sens"></table>
+      </div>
+    </div>
+  </section>
+</div>
+<div class="col r">
+  <aside class="panel score">
+    <div class="ph"><span>SCOREBOARD</span><span class="right" id="sb-range">all recorded windows</span></div>
+    <div class="tiles" id="tiles"></div>
+    <div class="prog">
+      <div class="ph2"><span>RECORDING GOAL: <b id="goal-days">7</b> DAYS</span><span id="goal-txt" class="right"></span></div>
+      <div class="bar"><div id="goal-bar"></div></div>
+      <div class="note" id="goal-note"></div>
+    </div>
+  </aside>
+  <aside class="panel results">
+    <div class="ph"><span>RESULTS · LATEST <b id="res-n">35</b></span><span class="right">YES AT OPEN · PAPER P&amp;L</span></div>
+    <div class="rgrid" id="rgrid"></div>
+    <div class="legend"><i class="g"></i>went up <i class="r"></i>went down <span class="dim">✓/✗ model call · P&amp;L: 1 contract, net of fees</span></div>
+  </aside>
+  <aside class="panel rec">
+    <div class="ph"><span>RECORDER</span><span class="right" id="rec-sub"></span></div>
+    <div id="feeds"></div>
+    <div class="kv" id="kv"></div>
+  </aside>
+</div>
+</main>
+
+<footer>
+  PAPER TRADING ONLY — this app never places orders, has no Kalshi account and no API keys; it reads Kalshi's public market data and free public BTC prices.
+  15-minute BTC direction is close to a coin flip, and fees + spread eat small edges. Not financial advice.
+</footer>
+<script src="app.js"></script>
+</body>
+</html>

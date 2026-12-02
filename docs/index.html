@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a0c0f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="BTC Paper">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<title>BTC 15-min windows — paper trading</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="row1">
+    <div class="logo">BTC <span>//</span> <b>KXBTC15M</b></div>
+    <div class="paper">PAPER TRADING ONLY</div>
+  </div>
+  <div class="row2"><span id="clock">--:--:--</span><span id="fresh" class="mut">loading data…</span></div>
+</header>
+
+<main>
+<!-- ============ FORWARD TEST (hero) ============ -->
+<section class="card hero" id="fwd">
+  <div class="ch"><span>FORWARD PAPER TEST</span><span class="right" id="fwd-days">—</span></div>
+  <div class="hero-main">
+    <div>
+      <div class="lbl">DEFAULT STRATEGY · NET P&amp;L (AFTER FEES)</div>
+      <div class="bignum" id="fwd-net">—</div>
+      <div class="sub" id="fwd-sub">waiting for data…</div>
+    </div>
+    <div class="hero-stats">
+      <div><div class="lbl">TRADES</div><div class="num" id="fwd-n">—</div></div>
+      <div><div class="lbl">HIT RATE</div><div class="num" id="fwd-hit">—</div></div>
+      <div><div class="lbl">AVG / TRADE</div><div class="num" id="fwd-avg">—</div></div>
+    </div>
+  </div>
+  <div class="bar"><div id="fwd-bar"></div></div>
+  <div class="cv chartbox"><canvas id="c-fwd"></canvas></div>
+  <div class="tblwrap"><table class="tbl" id="tbl-fwd"></table></div>
+  <div class="evid" id="fwd-evidence"></div>
+  <div class="note" id="fwd-note"></div>
+</section>
+
+<!-- ============ LIVE ============ -->
+<section class="card" id="live">
+  <div class="ch"><span>LIVE · BTC</span><span class="right" id="feeds-live">— feeds</span></div>
+  <div class="livegrid">
+    <div class="stat"><div class="lbl">BTC · STAND-IN</div><div class="val big" id="spot">—</div><div class="sub" id="spot-sub">&nbsp;</div></div>
+    <div class="stat"><div class="lbl">WINDOW CLOSES IN</div><div class="val big amber" id="countdown">--:--</div><div class="sub" id="ticker">&nbsp;</div></div>
+    <div class="stat"><div class="lbl">MODEL P(UP) NOW</div><div class="val big teal" id="mp">—</div><div class="sub" id="mp-sub">&nbsp;</div></div>
+    <div class="stat"><div class="lbl">MARKET CHANCE OF UP</div><div class="val big" id="mkt">—</div><div class="sub" id="mkt-sub">&nbsp;</div></div>
+  </div>
+  <div class="cv chartbox live"><canvas id="c-live"></canvas></div>
+  <div class="chips" id="chips"></div>
+</section>
+
+<!-- ============ RESULTS ============ -->
+<section class="card" id="results">
+  <div class="ch"><span>RESULTS · LATEST <b id="res-n">35</b></span><span class="right">PAID (¢) · PAPER P&amp;L</span></div>
+  <div class="rgrid" id="rgrid"></div>
+  <div class="legend"><i class="g"></i>went up <i class="r"></i>went down <span class="dim">· ✓/✗ default-strategy call · <b class="fwtag">F</b> = forward-logged · others replayed</span></div>
+</section>
+
+<!-- ============ BACKTEST ============ -->
+<section class="card" id="bt">
+  <div class="ch"><span>BACKTEST <b class="tagpaper">PAPER</b></span><span class="right" id="bt-sub">—</span></div>
+  <div class="two">
+    <div><div class="bt">CUMULATIVE PAPER P&amp;L (replay, after fees)</div><div class="cv chartbox sm"><canvas id="c-pnl"></canvas></div></div>
+    <div><div class="bt">CALIBRATION: MODEL vs MARKET</div><div class="cv chartbox sm"><canvas id="c-cal"></canvas></div></div>
+  </div>
+  <div class="tblwrap"><table class="tbl" id="tbl-bt"></table></div>
+  <div class="tblwrap"><table class="tbl" id="tbl-sens"></table></div>
+  <div class="note">The backtest replays the last 30 days with the same rules. It is <b>in-sample</b> and optimistic; only the forward test above counts.</div>
+</section>
+
+<!-- ============ PATTERNS ============ -->
+<section class="card" id="pat">
+  <div class="ch"><span>WHEN DOES IT GO UP?</span><span class="right" id="pat-sub">—</span></div>
+  <div class="ringwrap"><canvas id="c-ring"></canvas><div id="ring-tip" class="tip"></div></div>
+  <div class="bt">UP-RATE BY HOUR <small id="hour-note"></small></div>
+  <div class="cv chartbox xs"><canvas id="c-hour"></canvas></div>
+  <div class="bt">UP-RATE BY DAY</div>
+  <div class="cv chartbox xs"><canvas id="c-dow"></canvas></div>
+  <div class="legend"><i class="g"></i>Up <i class="r"></i>Down <i class="o"></i>now <span class="dim">· grey band = noise a fair coin would show</span></div>
+</section>
+
+<section class="card about">
+  <div class="ch"><span>HOW THIS WORKS · LIMITS</span></div>
+  <ul>
+    <li><b>Paper only.</b> No orders, no Kalshi account, no keys. Public data only.</li>
+    <li><b>Live here (in your phone):</b> BTC price (Coinbase/Kraken/Gemini), countdown, and the model's live P(up).</li>
+    <li><b>Refreshed by GitHub Actions about every 10 min:</b> Kalshi's target price and market quote (Kalshi blocks browsers, so the app can't read it directly), the forward test log, results, and history. Daily: history charts + backtest.</li>
+    <li><b>Market chance of up</b> is therefore a snapshot, shown with its age. Scheduled runs can be delayed by GitHub.</li>
+    <li>15-minute BTC direction is close to a coin flip; fees and spread eat small edges. Not financial advice.</li>
+  </ul>
+  <div class="links" id="links"></div>
+</section>
+</main>
+<footer>PAPER TRADING ONLY — never places orders · public data · not financial advice</footer>
+<script src="app.js"></script>
+</body>
+</html>

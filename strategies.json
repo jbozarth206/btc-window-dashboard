@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "note": "FROZEN forward-test rules. Changing this file after forward/start.json exists makes the logger refuse to run (see btcwin/ghrun.py). Paper trading only: 1 contract per trade, bought at the ask, Kalshi taker fee deducted.",
+  "strategies": [
+    {"id": "dist5",    "label": "Default: distance model @ minute 5, every window", "model": "dist", "minute": 5,  "min_edge": null, "role": "default"},
+    {"id": "dist5e3",  "label": "Distance model @ min 5, only if edge >= 3c",       "model": "dist", "minute": 5,  "min_edge": 0.03, "role": "candidate"},
+    {"id": "dist10e3", "label": "Distance model @ min 10, only if edge >= 3c",      "model": "dist", "minute": 10, "min_edge": 0.03, "role": "candidate"},
+    {"id": "dist12e3", "label": "Distance model @ min 12, only if edge >= 3c",      "model": "dist", "minute": 12, "min_edge": 0.03, "role": "candidate"},
+    {"id": "fav5",     "label": "Control: just buy the market favorite @ minute 5", "model": "fav",  "minute": 5,  "min_edge": null, "role": "control"}
+  ]
+}

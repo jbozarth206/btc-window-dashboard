@@ -1,0 +1,24 @@
+# systemd unit (Linux / Raspberry Pi).  Install:
+#   sudo cp deploy/btc-window.service /etc/systemd/system/
+#   edit User= and the two paths below, then:
+#   sudo systemctl daemon-reload && sudo systemctl enable --now btc-window
+#   journalctl -u btc-window -f
+[Unit]
+Description=BTC window recorder + paper-trading dashboard (paper only)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=pi
+WorkingDirectory=/home/pi/btc-window-dashboard
+Environment=PYTHONUNBUFFERED=1
+Environment=HOST=0.0.0.0
+Environment=PORT=8787
+Environment=DATA_DIR=/home/pi/btc-window-dashboard/data
+ExecStart=/usr/bin/python3 run.py
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
