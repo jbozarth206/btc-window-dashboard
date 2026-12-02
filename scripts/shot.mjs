@@ -11,7 +11,7 @@ let id=0; const pend=new Map(); const logs=[];
 ws.onmessage = m => { const d = JSON.parse(m.data); if (d.id && pend.has(d.id)) { pend.get(d.id)(d.result||d.error); pend.delete(d.id); }
   else if (d.method==='Runtime.consoleAPICalled') logs.push('console.'+d.params.type+': '+d.params.args.map(a=>a.value??a.description).join(' '));
   else if (d.method==='Runtime.exceptionThrown') logs.push('EXC: '+(d.params.exceptionDetails.exception?.description||d.params.exceptionDetails.text));
-  else if (d.method==='Network.responseReceived' && d.params.response.status>=400) logs.push('HTTP '+d.params.response.status+' '+d.params.response.url+' sw='+d.params.response.fromServiceWorker+' ip='+d.params.response.remoteIPAddress+' '+JSON.stringify(d.params.response.headers).slice(0,300));
+  else if (d.method==='Network.responseReceived' && (d.params.response.status>=400 || process.env.VERBOSE) && /raw.github/.test(d.params.response.url)) logs.push('HTTP '+d.params.response.status+' '+d.params.response.url+' sw='+d.params.response.fromServiceWorker+' ip='+d.params.response.remoteIPAddress+' '+JSON.stringify(d.params.response.headers).slice(0,300));
   else if (d.method==='Network.loadingFailed') logs.push('NETFAIL: '+d.params.errorText+' '+(d.params.blockedReason||'')); };
 const send = (method, params={}) => new Promise(r => { const i=++id; pend.set(i,r); ws.send(JSON.stringify({id:i,method,params})); });
 await send('Page.enable'); await send('Runtime.enable'); await send('Network.enable');
@@ -22,5 +22,6 @@ if (full==='1'){ const h = (await send('Runtime.evaluate',{expression:'document.
   await send('Emulation.setDeviceMetricsOverride',{width:+W,height:h,deviceScaleFactor:2,mobile:true}); await sleep(1500); }
 const shot = await send('Page.captureScreenshot',{format:'png'}); fs.writeFileSync(out, Buffer.from(shot.data,'base64'));
 const txt = (await send('Runtime.evaluate',{expression:"document.getElementById('fresh')&&document.getElementById('fresh').textContent",returnByValue:true})).result.value;
-console.log('fresh label:', txt); console.log(logs.join('\n')||'(no console errors)');
+console.log('fresh label:', txt);
+if (process.env.EVAL){ const r=await send('Runtime.evaluate',{expression:process.env.EVAL,awaitPromise:true,returnByValue:true}); console.log('EVAL:', JSON.stringify(r.result?.value ?? r)); } console.log(logs.join('\n')||'(no console errors)');
 ws.close(); chrome.kill(); try{fs.rmSync(prof,{recursive:true,force:true,maxRetries:5})}catch{}; process.exit(0);
