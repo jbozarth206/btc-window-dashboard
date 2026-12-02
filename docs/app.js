@@ -237,6 +237,7 @@ rw.addEventListener('mousemove',ringHover); rw.addEventListener('touchstart',rin
 /* ---------------- data loading ---------------- */
 async function loadFast(){ // every ~60s: small files
   const [f,c,r] = await Promise.allSettled([jget(DATA+'forward/summary.json'), jget(DATA+'live/current.json'), jget(DATA+'history/recent.json')]);
+  [f,c,r].forEach(x=>{ if(x.status==='rejected') console.warn('data fetch failed:', String(x.reason)); });
   if (f.status==='fulfilled') S.fwd=f.value; if (c.status==='fulfilled') S.cur=c.value; if (r.status==='fulfilled') S.recent=r.value;
   const gen = Math.max(S.fwd?S.fwd.generated_ts:0, S.cur?S.cur.snapshot_ts:0);
   $('fresh').textContent = gen ? `Actions data ${ago(nowS()-gen)} old` : 'data unavailable (offline?)';
