@@ -152,6 +152,7 @@ function renderForward(){
   $('fwd-note').textContent = `Forward-only: rules frozen at start (hash ${f.strategies_sha256}), only windows that opened after ${dayfmt(f.start_ts)} count, log is append-only + hash-chained (head ${f.chain_head||'—'}). ${f.coverage.missed? f.coverage.missed+' window(s) missed by the scheduler. ':''}${f.assumptions}`;
   drawFwd(); renderLearner();
 }
+const pidShort = p => p ? `${p.model==='fav'?'favorite':'dist'} @${p.minute} · ${p.min_edge==null?'all':'≥'+Math.round(p.min_edge*100)+'¢'}` : '—';
 const pidText = p => p ? `${p.model==='fav'?'market favorite':'distance model'} @ minute ${p.minute}${p.min_edge==null?' · every window':' · edge ≥ '+Math.round(p.min_edge*100)+'¢'}` : '—';
 function renderLearner(){
   const f = S.fwd; if (!f || !f.learner) { $('learn').style.display='none'; return; } $('learn').style.display='';
@@ -165,7 +166,7 @@ function renderLearner(){
   $('learn-net').textContent = started && st.trades ? smoney(st.net) : (L.started ? '$0.00' : '—'); $('learn-net').className = 'num '+(st && st.net>=0?'up':'down');
   $('learn-n').textContent = started ? nf(st.trades) : '—'; $('learn-hit').textContent = started && st.trades ? pct(st.hit,0) : '—';
   const hist = (L.history||[]).slice().reverse();
-  $('tbl-learn').innerHTML = '<tr><th>RETUNED</th><th>PARAMS</th><th>TUNE TRADES</th><th>TUNE NET*</th></tr>' + hist.map(h=>`<tr><td>${h.date}</td><td>${pidText(h.params)}${h.fallback?' (fallback)':''}</td><td>${nf(h.sample&&h.sample.trades)}</td><td class="${h.sample&&h.sample.net>=0?'up':'down'}">${h.sample?smoney(h.sample.net):'—'}</td></tr>`).join('');
+  $('tbl-learn').innerHTML = '<tr><th>DATE</th><th>PARAMS</th><th>TRADES*</th><th>NET*</th></tr>' + hist.map(h=>`<tr><td>${h.date}</td><td>${pidShort(h.params)}${h.fallback?' (fb)':''}</td><td>${nf(h.sample&&h.sample.trades)}</td><td class="${h.sample&&h.sample.net>=0?'up':'down'}">${h.sample?smoney(h.sample.net):'—'}</td></tr>`).join('');
   const w = L.walk_forward;
   $('learn-wf').innerHTML = w ? `<b>Backtest, walk-forward (reference only, not forward):</b> over ${w.days} days (${w.from} → ${w.to}) retuning each day on the prior ${w.lookback_days} days, this learner would have made <b>${smoney(w.net)}</b> on ${nf(w.trades)} trades (hit ${pct(w.hit,0)}). Same period, fixed rules: default ${smoney(w.same_period_baselines_net.dist5)}, min-10/3¢ ${smoney(w.same_period_baselines_net.dist10e3)}, favorite ${smoney(w.same_period_baselines_net.fav5)}.` : 'Walk-forward backtest appears after the first daily run.';
   $('learn-note').textContent = `Forward-only from ${L.start_ts?dayfmt(L.start_ts):'—'}. Parameters are re-picked once per ET day using only windows that had settled before the retune (min ${L.spec.min_trades} trades else fallback ${pidText(L.spec.fallback)}). Every trade is logged with the params used. *TUNE NET is in-sample hindsight. ${L.n_retunes} retune(s) so far.`;

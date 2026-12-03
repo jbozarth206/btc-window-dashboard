@@ -44,11 +44,21 @@ min-5 / min-10 / min-12 edge ≥ 3¢ filters, and a control that just buys the m
 A window logs as `no_quote` when the quote is missing *or* the entry price would be above 99¢ (no trade is possible there).
 Changing the rules after the start makes the logger refuse to run - restart deliberately by deleting `forward/` on the data branch.
 
+**Self-learning strategy (`learn`, added Dec 2, 2026).** A 6th forward strategy retunes once per America/New_York day
+(first daily job after midnight ET) by maximizing fee-adjusted net P&L over the trailing 14 days of windows that had
+already settled before the retune (grid: model dist/favorite × decision minute 5/8/10/12 × min edge none/1/2/3/5¢).
+Guard: a parameter set needs >= 100 trades in the tuning sample, otherwise the fallback (dist @ minute 10, edge >= 3¢).
+It has its own start time (`learn/start.json`), an append-only params history (`learn/params.json`), and every forward row
+records the params used (`par`, `pd`). The five frozen strategies and their hash are untouched. A 30-day walk-forward
+reference (retune each day on the prior 14 days, trade that day) is in `learn/walkforward.json` and is labeled BACKTEST.
+Unit tests (`tests/test_model.py`) cover: future windows can't change a choice, the settle lag, the min-trades guard, params
+in effect never come from a later entry, and walk-forward days don't depend on later days.
+
 Stable summary URL: `https://raw.githubusercontent.com/jbozarth206/btc-window-dashboard/data/forward/summary.json`
 (GitHub's CDN may cache it up to ~5 min).
 
 Limits: GitHub scheduled workflows are best-effort and on this repo the `schedule` event did not fire at all for many
-hours, so a cron/loop on the project box also dispatches the same workflow every ~10 minutes. Missed windows are still
+hours, so a cron/loop on the project box also dispatches the same workflow every ~10 minutes (best effort: the box only runs it while it is awake). Missed windows are still
 logged on the next run because replay uses 1-minute candles, and `coverage.missed` is wall-clock (elapsed vs logged),
 so gaps are visible; the market quote in the app is a
 snapshot, not tick-level; if the repo is inactive for 60 days GitHub pauses schedules (the bot's commits count as activity).
