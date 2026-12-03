@@ -258,7 +258,8 @@ async function loadFast(){ // every ~60s: small files
   // raw.githubusercontent.com is a CDN and sometimes serves a copy that is many minutes old. If the data looks stale,
   // re-read the three small files through the GitHub API (CORS-enabled, ~60s cache; rate-limited, so at most every 5 min).
   const tsOf = x => x.status==='fulfilled' ? (x.value.generated_ts||x.value.snapshot_ts||0) : 0;
-  if (nowS() - Math.max(tsOf(f), tsOf(c)) > 12*60 && nowS() - (window.__apiTry||0) > 300) {
+  const skew = Math.abs(tsOf(f) - tsOf(c));       // summary + snapshot are written by the same run: a big gap means the CDN served an old copy of one
+  if ((nowS() - Math.max(tsOf(f), tsOf(c)) > 12*60 || (tsOf(f) && tsOf(c) && skew > 180)) && nowS() - (window.__apiTry||0) > 300) {
     window.__apiTry = nowS();
     const api = p => `https://api.github.com/repos/${REPO}/contents/${p}?ref=data`;
     const g = p => fetch(api(p), {headers:{Accept:'application/vnd.github.raw+json'}}).then(x => { if(!x.ok) throw new Error(x.status); return x.json(); });
