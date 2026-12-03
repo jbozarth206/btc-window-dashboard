@@ -17,7 +17,7 @@ import sys
 import time
 from pathlib import Path
 
-from . import config, feeds, kalshi, model
+from . import config, feeds, kalshi, learner, model
 
 ROOT = Path(__file__).resolve().parent.parent
 GOAL_DAYS = int(os.environ.get("FORWARD_DAYS", "14"))
@@ -45,6 +45,10 @@ def jdump(p, obj):
 def strategies_hash():
     raw = json.loads((ROOT / "strategies.json").read_text())
     return hashlib.sha256(json.dumps(raw["strategies"], sort_keys=True).encode()).hexdigest()[:16], raw["strategies"]
+
+
+def learner_spec():
+    return json.loads((ROOT / "strategies.json").read_text()).get("learner")
 
 
 # --------------------------------------------------------------------------- decisions (no look-ahead)
@@ -159,6 +163,22 @@ def forward_tick(out):
     if start["strategies_sha256"] != sh:
         raise SystemExit("strategies.json changed after the forward test started - refusing to log (delete forward/ to restart deliberately)")
 
+    # ---- self-learning strategy: its own start time + append-only params history (the 5 above are unaffected)
+    lspec = learner_spec()
+    lstart, lhist = None, []
+    if lspec:
+        lhist = jload(out / "learn" / "params.json", {"history": []})["history"]
+        lstart = jload(out / "learn" / "start.json")
+        if lstart is None and lhist:
+            lstart = {"start_ts": int(now // 900 * 900 + 900), "created_ts": int(now), "spec_sha256": learner.spec_hash(lspec), "spec": lspec,
+                      "code_sha": os.environ.get("GITHUB_SHA", "local"),
+                      "rules": "own forward start; trades only windows that open at/after start_ts with the params in effect when the window opened"}
+            jdump(out / "learn" / "start.json", lstart)
+            log("learner STARTED, first eligible window opens", time.strftime("%Y-%m-%d %H:%M UTC", time.gmtime(lstart["start_ts"])))
+        if lstart and lstart["spec_sha256"] != learner.spec_hash(lspec):
+            log("learner spec changed after its start - learner rows disabled this run (delete learn/ to restart deliberately)")
+            lstart = None
+
     trades_p = out / "forward" / "trades.jsonl"
     rows = read_trades(trades_p)
     done = {r["t"] for r in rows}
@@ -189,6 +209,26 @@ def forward_tick(out):
             row["h"] = hashlib.sha256((last_h + json.dumps(row, sort_keys=True)).encode()).hexdigest()[:16]
             last_h = row["h"]
             new_rows.append(row)
+        if lstart and m["open_ts"] >= lstart["start_ts"]:
+            ph = learner.params_in_effect(lhist, m["open_ts"])      # params chosen at/before the window opened - never later
+            if ph:
+                prm = ph["params"]
+                d = learner.decide_params(prm, learner.probe(cm, kb, m["open_ts"], [prm["minute"]]).get(prm["minute"]))
+                row = {"t": m["ticker"], "o": m["open_ts"], "s": "learn", "m": prm["model"], "min": prm["minute"], "res": m["result"],
+                       "strike": m["strike"], "final": m["final"], "status": d["status"], "took": bool(d.get("took")),
+                       "par": ph["pid"], "pd": ph["date"]}
+                if d["status"] in ("ok", "skip_edge"):
+                    win, gross, net = model.settle_trade(d["side"], d["entry"], d["fee"], m["result"])
+                    row.update(side=d["side"], entry=d["entry"], fee=d["fee"], p=d["p_model"], pm=d["p_mkt"], edge=d["edge"],
+                               dist=d["dist"], sig=d["sigma"])
+                    if d["took"]:
+                        row.update(win=win, gross=gross, net=net)
+                        cum["learn"] = round(cum.get("learn", 0.0) + net, 4)
+                row["cum"] = round(cum.get("learn", 0.0), 4)
+                row["logged"] = int(time.time())
+                row["h"] = hashlib.sha256((last_h + json.dumps(row, sort_keys=True)).encode()).hexdigest()[:16]
+                last_h = row["h"]
+                new_rows.append(row)
         log("logged", m["ticker"], m["result"].upper(), {r["s"]: (r["status"], r.get("net")) for r in new_rows[-len(strategies):]})
     if new_rows:
         with open(trades_p, "a") as f:
@@ -200,9 +240,16 @@ def forward_tick(out):
 
 def build_summary(out, start, strategies, rows):
     now = time.time()
+    lspec = learner_spec()
+    lstart = jload(Path(out) / "learn" / "start.json")
+    lhist = jload(Path(out) / "learn" / "params.json", {"history": []})["history"]
+    strategies = list(strategies)
+    if lspec and lstart:
+        strategies.append({"id": "learn", "label": lspec["label"], "role": "learner", "model": "learn", "minute": None, "min_edge": None})
     by = {s["id"]: [] for s in strategies}
     for r in rows:
-        by[r["s"]].append(r)
+        if r["s"] in by:
+            by[r["s"]].append(r)
     res = []
     curves = {}
     for st in strategies:
@@ -247,7 +294,20 @@ def build_summary(out, start, strategies, rows):
         evidence = "Default strategy is not distinguishable from a loss/zero after fees (95% interval includes or sits below zero)."
     if cov["missed"]:
         evidence += f" Coverage gap: logged {cov['windows_logged']} of {cov['windows_elapsed']} settled windows ({cov['missed']} missed)."
+    learner_block = None
+    if lspec:
+        wf = jload(Path(out) / "learn" / "walkforward.json")
+        cur = lhist[-1] if lhist else None
+        learner_block = {
+            "id": "learn", "label": lspec["label"], "started": bool(lstart), "start_ts": lstart["start_ts"] if lstart else None,
+            "spec_sha256": learner.spec_hash(lspec),
+            "spec": {k: lspec[k] for k in ("lookback_days", "min_trades", "minutes", "models", "min_edges", "fallback", "retune")},
+            "current": cur, "history": lhist[-14:], "n_retunes": len(lhist),
+            "walk_forward": ({k: v for k, v in wf.items() if k != "curve"} if wf else None),
+            "note": "Params are re-picked once per ET day on windows that settled before the retune moment; each forward trade records the params used (par/pd). Own start time; the other five strategies are frozen and unaffected.",
+        }
     summary = {
+        "learner": learner_block,
         "generated_ts": int(now), "start_ts": start["start_ts"], "goal_end_ts": start["start_ts"] + GOAL_DAYS * 86400,
         "days_elapsed": round(max(0, now - start["start_ts"]) / 86400, 3), "goal_days": GOAL_DAYS,
         "strategies_sha256": start["strategies_sha256"], "code_sha": start["code_sha"], "chain_head": rows[-1]["h"] if rows else None,
@@ -281,6 +341,13 @@ def snapshot(out, strategies):
                 if now >= m["open_ts"] + st["minute"] * 60 + 5:
                     d = decide(st, m["open_ts"], cm, kb)
                     pend.append({"id": st["id"], **{k: d.get(k) for k in ("status", "side", "entry", "p_model", "p_mkt", "edge", "took")}})
+            lst = jload(Path(out) / "learn" / "start.json")
+            lh = jload(Path(out) / "learn" / "params.json", {"history": []})["history"]
+            ph = learner.params_in_effect(lh, m["open_ts"]) if lst and m["open_ts"] >= lst["start_ts"] else None
+            if ph and now >= m["open_ts"] + ph["params"]["minute"] * 60 + 5:
+                pm = ph["params"]
+                d = learner.decide_params(pm, learner.probe(cm, kb, m["open_ts"], [pm["minute"]]).get(pm["minute"]))
+                pend.append({"id": "learn", "par": ph["pid"], **{k: d.get(k) for k in ("status", "side", "entry", "p_model", "p_mkt", "edge", "took")}})
         except Exception as e:
             log("snapshot: pending calls failed:", e)
         cur["pending"] = pend
@@ -315,9 +382,17 @@ def daily(out, force=False):
     out = Path(out)
     meta_p = out / "meta.json"
     meta = jload(meta_p, {})
-    if not force and time.time() - meta.get("last_daily_ts", 0) < 20 * 3600:
-        log("daily: fresh enough, skipping")
-        return
+    now0 = time.time()
+    if not force:
+        # once per America/New_York calendar day: the first run after midnight ET (also keeps the learner's retune on a daily clock)
+        if learner.et_date(meta.get("last_daily_ts", 0)) == learner.et_date(now0):
+            log("daily: already done for", learner.et_date(now0), "- skipping")
+            return
+        if now0 - meta.get("last_daily_attempt_ts", 0) < 3 * 3600 and meta.get("last_daily_attempt_ts", 0) > meta.get("last_daily_ts", 0):
+            log("daily: last attempt failed less than 3h ago - skipping")
+            return
+    meta["last_daily_attempt_ts"] = int(now0)
+    jdump(meta_p, meta)
     from . import backfill, db, stats          # these read DATA_DIR (temp dir set by the workflow)
     con = db.init()
     log("daily: syncing all settled windows")
@@ -346,6 +421,28 @@ def daily(out, force=False):
                              "src": "replay", "yo": r["yes_open"], "side": r["side"], "ent": r["entry"], "win": r["win"], "net": r["pnl_net"]}
     jdump(out / "history" / "recent.json", {"generated_ts": int(time.time()),
           "rows": sorted(keep.values(), key=lambda r: -r["o"])[:200]})
+    # ---- self-learning strategy: retune once per ET day on windows settled before now, plus a walk-forward reference backtest
+    try:
+        lspec = learner_spec()
+        if lspec:
+            log("daily: learner - building tuning samples")
+            samples = learner.samples_from_db(con, int(time.time()) - 86400 * (config.BACKFILL_DAYS + 1), lspec["minutes"])
+            hist_p = out / "learn" / "params.json"
+            hist = jload(hist_p, {"history": []})["history"]
+            entry = learner.retune(hist, samples, lspec, time.time())
+            if entry:
+                hist.append(entry)
+                jdump(hist_p, {"note": "append-only: params chosen once per ET day using only windows settled before chosen_ts", "history": hist})
+                log("daily: learner retuned ->", entry["pid"], "fallback" if entry["fallback"] else "", entry["sample"])
+            else:
+                log("daily: learner already retuned for", learner.et_date(time.time()))
+            wf = learner.walk_forward(samples, lspec)
+            if wf:
+                wf["generated_ts"] = int(time.time())
+                jdump(out / "learn" / "walkforward.json", wf)
+                log("daily: learner walk-forward", {k: wf[k] for k in ("days", "trades", "net")})
+    except Exception as e:
+        log("daily: learner step failed (backtest outputs still written):", repr(e))
     meta["last_daily_ts"] = int(time.time())
     jdump(meta_p, meta)
     log("daily: done")

@@ -134,7 +134,7 @@ function drawLive(){
 }
 
 /* ---------------- rendering: forward test ---------------- */
-const LBL = {dist5:'Default · min 5 · all', dist5e3:'Min 5 · edge ≥3¢', dist10e3:'Min 10 · edge ≥3¢', dist12e3:'Min 12 · edge ≥3¢', fav5:'Control · market favorite'};
+const LBL = {dist5:'Default · min 5 · all', dist5e3:'Min 5 · edge ≥3¢', dist10e3:'Min 10 · edge ≥3¢', dist12e3:'Min 12 · edge ≥3¢', fav5:'Control · market favorite', learn:'Self-learning · retunes daily'};
 function renderForward(){
   const f = S.fwd; if (!f) return;
   const d = f.strategies.find(s=>s.id==='dist5');
@@ -146,11 +146,29 @@ function renderForward(){
   $('fwd-days').textContent = `day ${Math.min(days,f.goal_days).toFixed(1)} of ${f.goal_days} · ends ${new Date(f.goal_end_ts*1000).toLocaleDateString('en-US',{month:'short',day:'numeric'})}`;
   $('fwd-bar').style.width = Math.min(100, days/f.goal_days*100).toFixed(1)+'%';
   $('fwd-sub').textContent = d && d.trades ? `1 contract/trade · fees ${money(d.fees)} · started ${dayfmt(f.start_ts)} · ${f.coverage.windows_logged} windows logged` : `started ${dayfmt(f.start_ts)} — first result appears after the first window settles`;
-  const row = s => `<tr class="${s.role==='default'?'def':(s.role==='control'?'ctl':'')}"><td>${LBL[s.id]||s.label}</td><td>${nf(s.trades)}</td><td>${s.trades?pct(s.hit,0):'—'}</td><td class="${s.net>=0?'up':'down'}">${s.trades?smoney(s.net):'—'}</td><td>${s.avg_net!=null?cts(s.avg_net*100):'—'}${s.ci95!=null?' <span class="mut">±'+(s.ci95*100).toFixed(1)+'</span>':''}</td><td class="${s.max_dd<0?'down':''}">${s.trades?money(s.max_dd):'—'}</td></tr>`;
+  const row = s => `<tr class="${s.role==='default'?'def':(s.role==='control'?'ctl':(s.role==='learner'?'lrn':''))}"><td>${LBL[s.id]||s.label}</td><td>${nf(s.trades)}</td><td>${s.trades?pct(s.hit,0):'—'}</td><td class="${s.net>=0?'up':'down'}">${s.trades?smoney(s.net):'—'}</td><td>${s.avg_net!=null?cts(s.avg_net*100):'—'}${s.ci95!=null?' <span class="mut">±'+(s.ci95*100).toFixed(1)+'</span>':''}</td><td class="${s.max_dd<0?'down':''}">${s.trades?money(s.max_dd):'—'}</td></tr>`;
   $('tbl-fwd').innerHTML = '<tr><th>STRATEGY</th><th>TRADES</th><th>HIT</th><th>NET</th><th>AVG/TRADE ±95%</th><th>MAX DD</th></tr>' + f.strategies.map(row).join('');
   $('fwd-evidence').innerHTML = `<b>Reading it:</b> ${f.evidence} Go-live bar you set: profitable after ~2 weeks. Compare against the <i>control</i> (just buy the favorite) and the ± interval — a few dollars of luck either way is noise.`;
   $('fwd-note').textContent = `Forward-only: rules frozen at start (hash ${f.strategies_sha256}), only windows that opened after ${dayfmt(f.start_ts)} count, log is append-only + hash-chained (head ${f.chain_head||'—'}). ${f.coverage.missed? f.coverage.missed+' window(s) missed by the scheduler. ':''}${f.assumptions}`;
-  drawFwd();
+  drawFwd(); renderLearner();
+}
+const pidText = p => p ? `${p.model==='fav'?'market favorite':'distance model'} @ minute ${p.minute}${p.min_edge==null?' · every window':' · edge ≥ '+Math.round(p.min_edge*100)+'¢'}` : '—';
+function renderLearner(){
+  const f = S.fwd; if (!f || !f.learner) { $('learn').style.display='none'; return; } $('learn').style.display='';
+  const L = f.learner, cur = L.current, st = f.strategies.find(s=>s.id==='learn');
+  if (!cur) { $('learn-params').textContent='waiting for first retune…'; return; }
+  $('learn-params').innerHTML = pidText(cur.params) + (cur.fallback ? '<span class="fb">FALLBACK</span>' : '');
+  $('learn-when').textContent = `retuned ${dayfmt(cur.chosen_ts)}`;
+  const sm = cur.sample || {};
+  $('learn-sub').textContent = `${cur.reason}. Tuning sample: ${nf(sm.windows)} windows, best set had ${nf(sm.trades)} trades, ${smoney(sm.net)} in-sample (hindsight — not a forward result).`;
+  const started = L.started && st;
+  $('learn-net').textContent = started && st.trades ? smoney(st.net) : (L.started ? '$0.00' : '—'); $('learn-net').className = 'num '+(st && st.net>=0?'up':'down');
+  $('learn-n').textContent = started ? nf(st.trades) : '—'; $('learn-hit').textContent = started && st.trades ? pct(st.hit,0) : '—';
+  const hist = (L.history||[]).slice().reverse();
+  $('tbl-learn').innerHTML = '<tr><th>RETUNED</th><th>PARAMS</th><th>TUNE TRADES</th><th>TUNE NET*</th></tr>' + hist.map(h=>`<tr><td>${h.date}</td><td>${pidText(h.params)}${h.fallback?' (fallback)':''}</td><td>${nf(h.sample&&h.sample.trades)}</td><td class="${h.sample&&h.sample.net>=0?'up':'down'}">${h.sample?smoney(h.sample.net):'—'}</td></tr>`).join('');
+  const w = L.walk_forward;
+  $('learn-wf').innerHTML = w ? `<b>Backtest, walk-forward (reference only, not forward):</b> over ${w.days} days (${w.from} → ${w.to}) retuning each day on the prior ${w.lookback_days} days, this learner would have made <b>${smoney(w.net)}</b> on ${nf(w.trades)} trades (hit ${pct(w.hit,0)}). Same period, fixed rules: default ${smoney(w.same_period_baselines_net.dist5)}, min-10/3¢ ${smoney(w.same_period_baselines_net.dist10e3)}, favorite ${smoney(w.same_period_baselines_net.fav5)}.` : 'Walk-forward backtest appears after the first daily run.';
+  $('learn-note').textContent = `Forward-only from ${L.start_ts?dayfmt(L.start_ts):'—'}. Parameters are re-picked once per ET day using only windows that had settled before the retune (min ${L.spec.min_trades} trades else fallback ${pidText(L.spec.fallback)}). Every trade is logged with the params used. *TUNE NET is in-sample hindsight. ${L.n_retunes} retune(s) so far.`;
 }
 function lineChart(cv, series, o={}){
   const {ctx,w,h}=setup(cv); const pl=o.pl||40, pr=6, pt=8, pb=18; let xs=[],ys=[]; series.forEach(s=>s.pts.forEach(p=>{xs.push(p[0]);ys.push(p[1]);}));
@@ -166,8 +184,8 @@ function lineChart(cv, series, o={}){
   ctx.lineWidth=1;let ly=pt+7;ctx.textBaseline='middle';series.forEach(s=>{const lab=`${s.name} ${smoney(s.pts[s.pts.length-1][1],0)}`;ctx.font=font(9.5);const tw=ctx.measureText(lab).width;ctx.fillStyle=s.color;ctx.fillRect(w-pr-tw-17,ly-4,8,8);ctx.fillStyle=C.muted;ctx.textAlign='left';ctx.fillText(lab,w-pr-tw-6,ly);ly+=12;});
 }
 function drawFwd(){
-  const f=S.fwd; if(!f) return; const colors={dist5:C.teal,dist5e3:C.green,dist10e3:C.amber,dist12e3:C.purple,fav5:C.dim};
-  lineChart($('c-fwd'), f.strategies.map(s=>({name:s.id,color:colors[s.id],w:s.id==='dist5'?2.4:1.3,a:s.id==='fav5'?.8:1,pts:(f.curves[s.id]||[]).length?f.curves[s.id]:[[f.start_ts,0]]})),{empty:'first windows settle soon…'});
+  const f=S.fwd; if(!f) return; const colors={dist5:C.teal,dist5e3:C.green,dist10e3:C.amber,dist12e3:C.purple,fav5:C.dim,learn:C.blue};
+  lineChart($('c-fwd'), f.strategies.map(s=>({name:s.id,color:colors[s.id],w:s.id==='dist5'||s.id==='learn'?2.4:1.3,a:s.id==='fav5'?.8:1,pts:(f.curves[s.id]||[]).length?f.curves[s.id]:[[f.start_ts,0]]})),{empty:'first windows settle soon…'});
 }
 
 /* ---------------- results grid ---------------- */

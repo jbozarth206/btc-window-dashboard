@@ -7,5 +7,18 @@
     {"id": "dist10e3", "label": "Distance model @ min 10, only if edge >= 3c",      "model": "dist", "minute": 10, "min_edge": 0.03, "role": "candidate"},
     {"id": "dist12e3", "label": "Distance model @ min 12, only if edge >= 3c",      "model": "dist", "minute": 12, "min_edge": 0.03, "role": "candidate"},
     {"id": "fav5",     "label": "Control: just buy the market favorite @ minute 5", "model": "fav",  "minute": 5,  "min_edge": null, "role": "control"}
-  ]
+  ],
+  "learner": {
+    "id": "learn",
+    "label": "Self-learning: retunes daily on past windows only",
+    "lookback_days": 14,
+    "min_trades": 100,
+    "minutes": [5, 8, 10, 12],
+    "models": ["dist", "fav"],
+    "min_edges": [null, 0.01, 0.02, 0.03, 0.05],
+    "fallback": {"model": "dist", "minute": 10, "min_edge": 0.03},
+    "settle_lag_s": 120,
+    "retune": "once per America/New_York calendar day (first daily job after midnight ET); objective = fee-adjusted net P&L; strictly past data",
+    "note": "Separate from the 5 frozen strategies above (their hash is computed over 'strategies' only). Own start time in forward/learn start; params history is append-only."
+  }
 }

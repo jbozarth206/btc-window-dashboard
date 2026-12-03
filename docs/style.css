@@ -66,3 +66,10 @@ footer{padding:10px 14px 24px;color:var(--dim);font-size:10.5px;text-align:cente
 /* phone tweaks: tighter tables, wrapping chips */
 .chip{white-space:normal}
 @media (max-width:520px){.tbl{font-size:10.5px}.tbl td,.tbl th{padding:5px 3px}.tbl td:first-child{white-space:normal;max-width:112px;line-height:1.2}}
+
+/* self-learning card */
+.learn-main{padding:12px 14px 4px}
+.learn-params{font-size:20px;font-weight:800;color:var(--blue);letter-spacing:.2px;margin:4px 0 2px;word-break:break-word}
+.learn-params .fb{font-size:11px;color:var(--amber);font-weight:700;margin-left:6px;border:1px solid var(--amber);border-radius:3px;padding:1px 5px}
+.learn-stats{padding:6px 14px 8px;display:flex;gap:18px}
+.tbl tr.lrn td:first-child{color:var(--blue);font-weight:800}

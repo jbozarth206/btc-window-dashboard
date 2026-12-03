@@ -139,3 +139,172 @@ class CoverageCountsTests(unittest.TestCase):
                          {"windows_logged": 2, "windows_elapsed": 15, "missed": 13})
         # a caught-up log hides nothing
         self.assertEqual(coverage_counts(start, start + 15 * 900, 15)["missed"], 0)
+
+
+def _spec(**kw):
+    s = {"lookback_days": 14, "min_trades": 5, "minutes": [5, 10], "models": ["dist", "fav"], "min_edges": [None, 0.03],
+         "fallback": {"model": "dist", "minute": 10, "min_edge": 0.03}, "settle_lag_s": 120}
+    s.update(kw)
+    return s
+
+
+def _sample(open_ts, result, p=0.8, bid=0.55, ask=0.57, minutes=(5, 10)):
+    pr = {"status": "ok", "p_dist": p, "bid": bid, "ask": ask, "dist": 10.0, "sigma": 20.0}
+    return {"open_ts": open_ts, "close_ts": open_ts + 900, "result": result, "probes": {m: dict(pr) for m in minutes}}
+
+
+class LearnerNoLookaheadTests(unittest.TestCase):
+    DAY = 86400
+
+    def test_choice_ignores_windows_that_settle_after_the_cutoff(self):
+        from btcwin import learner
+        cutoff = 1_800_000_000
+        past = [_sample(cutoff - 5 * self.DAY + 900 * i, "yes") for i in range(20)]       # dist (p=.8 -> buy YES) wins in the past
+        future_poison = [_sample(cutoff + 900 * i, "no") for i in range(500)]              # and would lose hugely afterwards
+        a = learner.choose(past, cutoff, _spec())
+        b = learner.choose(past + future_poison, cutoff, _spec())
+        self.assertEqual(a, b)
+        # a window that opened before the cutoff but settles after (cutoff - lag) is also excluded
+        straddle = [dict(_sample(cutoff - 300, "no"))]
+        c = learner.choose(past + straddle, cutoff, _spec())
+        self.assertEqual(a, c)
+
+    def test_window_just_inside_lag_is_used(self):
+        from btcwin import learner
+        cutoff = 1_800_000_000
+        s = _sample(cutoff - 900 - 120, "yes")                      # closes exactly cutoff - lag
+        self.assertEqual(learner.choose([s], cutoff, _spec(min_trades=1))["sample"]["windows"], 1)
+        s2 = _sample(cutoff - 900 - 119, "yes")                      # closes 1s too late
+        self.assertEqual(learner.choose([s2], cutoff, _spec(min_trades=1))["sample"]["windows"], 0)
+
+    def test_min_trades_guard_falls_back(self):
+        from btcwin import learner
+        cutoff = 1_800_000_000
+        few = [_sample(cutoff - 2 * self.DAY + 900 * i, "yes") for i in range(3)]
+        ch = learner.choose(few, cutoff, _spec(min_trades=50))
+        self.assertTrue(ch["fallback"])
+        self.assertEqual(ch["params"], {"model": "dist", "minute": 10, "min_edge": 0.03})
+        many = [_sample(cutoff - 2 * self.DAY + 900 * i, "yes") for i in range(60)]
+        ch2 = learner.choose(many, cutoff, _spec(min_trades=50))
+        self.assertFalse(ch2["fallback"])
+
+    def test_lookback_excludes_old_windows(self):
+        from btcwin import learner
+        cutoff = 1_800_000_000
+        old = [_sample(cutoff - 20 * self.DAY + 900 * i, "yes") for i in range(30)]
+        self.assertEqual(learner.choose(old, cutoff, _spec())["sample"]["windows"], 0)
+
+    def test_params_in_effect_never_uses_a_later_entry(self):
+        from btcwin import learner
+        h = [{"chosen_ts": 100, "pid": "a"}, {"chosen_ts": 200, "pid": "b"}, {"chosen_ts": 300, "pid": "c"}]
+        self.assertIsNone(learner.params_in_effect(h, 99))
+        self.assertEqual(learner.params_in_effect(h, 100)["pid"], "a")
+        self.assertEqual(learner.params_in_effect(h, 250)["pid"], "b")
+        self.assertEqual(learner.params_in_effect(h, 10_000)["pid"], "c")
+
+    def test_retune_is_once_per_et_day_and_append_only(self):
+        from btcwin import learner
+        now = 1_800_000_000
+        e = learner.retune([], [], _spec(), now)
+        self.assertIsNotNone(e)
+        self.assertIsNone(learner.retune([e], [], _spec(), now + 3600))             # same ET day -> no change
+        self.assertIsNotNone(learner.retune([e], [], _spec(), now + 2 * 86400))      # a later day -> new entry
+
+    def test_walk_forward_day_does_not_depend_on_later_days(self):
+        from btcwin import learner
+        base = learner.et_midnight(1_800_000_000)
+        spec = _spec(lookback_days=3, min_trades=3)
+        def mk(flip_last):
+            out = []
+            for d in range(7):
+                for i in range(8):
+                    res = "yes"
+                    if d == 6 and flip_last:
+                        res = "no"
+                    out.append(_sample(base + d * self.DAY + 7200 + 900 * i, res))
+            return out
+        a = learner.walk_forward(mk(False), spec)
+        b = learner.walk_forward(mk(True), spec)
+        # every day except the one whose outcomes changed is identical (its params were fixed before it started)
+        self.assertEqual([x for x in a["by_day"][:-1]], [x for x in b["by_day"][:-1]])
+        self.assertEqual(a["by_day"][-1]["pid"], b["by_day"][-1]["pid"])            # params for the last day came from earlier days only
+        self.assertNotEqual(a["by_day"][-1]["net"], b["by_day"][-1]["net"])
+
+    def test_probe_ignores_candles_after_the_decision_minute_and_matches_decide(self):
+        from btcwin import ghrun, learner
+        open_ts = 1_800_000_000 - 1_800_000_000 % 900
+        cm = {open_ts + 60 * k: (60000.0 + (k % 5), 60000.0 + (k % 5) + 1.0) for k in range(-130, 20)}
+        t5 = open_ts + 300
+        kb = {t5: {"end_ts": t5, "yes_bid": 0.55, "yes_ask": 0.57, "price": 0.56}}
+        pr = learner.probe(cm, kb, open_ts, [5])
+        poisoned = dict(cm)
+        for k in range(5, 20):
+            poisoned[open_ts + 60 * k] = (99999.0, 99999.0)
+        self.assertEqual(pr, learner.probe(poisoned, kb, open_ts, [5]))
+        # same numbers as the frozen strategies' decide() for the equivalent params
+        for me in (None, 0.03):
+            st = {"id": "x", "model": "dist", "minute": 5, "min_edge": me}
+            self.assertEqual(ghrun.decide(st, open_ts, cm, kb),
+                             learner.decide_params({"model": "dist", "minute": 5, "min_edge": me}, pr[5]))
+        favst = {"id": "f", "model": "fav", "minute": 5, "min_edge": None}
+        self.assertEqual(ghrun.decide(favst, open_ts, cm, kb), learner.decide_params({"model": "fav", "minute": 5, "min_edge": None}, pr[5]))
+
+
+class LearnerForwardTests(unittest.TestCase):
+    def test_start_after_params_params_per_window_and_frozen_rows_untouched(self):
+        import json as _json, tempfile, time as _t
+        from pathlib import Path
+        from btcwin import ghrun, learner
+        now = _t.time()
+        base = int(now // 900 * 900 + 900)                 # first window of the frozen test
+        wins = [{"ticker": f"T{i}", "open_ts": base + 900 * i, "close_ts": base + 900 * (i + 1), "result": "yes",
+                 "strike": 60000.0, "final": 60010.0} for i in range(6)]
+        def cm(a, b):
+            return {a + 60 * k: (60000.0 + (k % 3), 60000.0 + (k % 3) + 1) for k in range((b - a) // 60 + 1)}
+        def kb(ticker, o, c):
+            return {o + 60 * m: {"end_ts": o + 60 * m, "yes_bid": 0.55, "yes_ask": 0.57, "price": 0.56} for m in range(1, 16)}
+        avail = [wins[0], wins[1]]
+        orig = (ghrun.settled_since, ghrun.coinbase_map, ghrun.kalshi_map)
+        ghrun.settled_since = lambda s, max_pages=8: list(avail); ghrun.coinbase_map = cm; ghrun.kalshi_map = kb
+        try:
+            with tempfile.TemporaryDirectory() as d:
+                d = Path(d)
+                _, strategies, rows = ghrun.forward_tick(d)                          # no params yet -> learner not started
+                self.assertEqual({r["s"] for r in rows}, {s["id"] for s in strategies})
+                self.assertFalse((d / "learn" / "start.json").exists())
+                n_locked = len(rows)
+                # first retune happens (as the daily job would) -> params in effect for later windows only
+                hist = [{"date": learner.et_date(now), "chosen_ts": int(now), "pid": "dist@10/e3c", "params": {"model": "dist", "minute": 10, "min_edge": 0.03}}]
+                (d / "learn").mkdir(exist_ok=True)
+                (d / "learn" / "params.json").write_text(_json.dumps({"history": hist}))
+                avail.extend(wins[2:4])
+                _, _, rows = ghrun.forward_tick(d)
+                lstart = _json.loads((d / "learn" / "start.json").read_text())
+                self.assertGreaterEqual(lstart["start_ts"], int(now))
+                # windows 0..3 opened before/around the learner start? only those opening >= its start may have learn rows
+                learn_rows = [r for r in rows if r["s"] == "learn"]
+                for r in learn_rows:
+                    self.assertGreaterEqual(r["o"], lstart["start_ts"])
+                    self.assertEqual(r["par"], "dist@10/e3c")
+                    self.assertEqual(r["min"], 10)
+                # a mid-run retune: new params apply only to windows opening after chosen_ts
+                late = base + 900 * 4
+                hist.append({"date": "2099-01-01", "chosen_ts": late, "pid": "dist@5/all", "params": {"model": "dist", "minute": 5, "min_edge": None}})
+                (d / "learn" / "params.json").write_text(_json.dumps({"history": hist}))
+                avail.extend(wins[4:])
+                _, _, rows = ghrun.forward_tick(d)
+                for r in [x for x in rows if x["s"] == "learn"]:
+                    want = "dist@5/all" if r["o"] >= late else "dist@10/e3c"
+                    self.assertEqual(r["par"], want, r["t"])
+                # frozen strategies: exactly one row per window each, unchanged ids
+                for sid in ("dist5", "dist5e3", "dist10e3", "dist12e3", "fav5"):
+                    self.assertEqual(len([x for x in rows if x["s"] == sid]), 6)
+                # idempotent
+                _, _, rows2 = ghrun.forward_tick(d)
+                self.assertEqual(len(rows2), len(rows))
+        finally:
+            ghrun.settled_since, ghrun.coinbase_map, ghrun.kalshi_map = orig
+
+    def test_frozen_hash_ignores_learner_spec(self):
+        from btcwin import ghrun
+        self.assertEqual(ghrun.strategies_hash()[0], "d0b51f72ef2dc9a0")
