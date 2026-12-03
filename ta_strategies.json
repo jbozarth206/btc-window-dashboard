@@ -1,0 +1,9 @@
+{
+  "note": "Technical-analysis paper strategies (forward test). Picked by btcwin.ta_research on 2026-12-02 (see data:ta/backtest.json). Do not edit a started strategy - add a new id instead.",
+  "edge": 0.03,
+  "train_days": 28,
+  "strategies": [
+    {"id": "ta_ens", "kind": "ensemble", "label": "TA ensemble (all indicators, nightly logistic fit)"},
+    {"id": "ta_atr_breakout", "kind": "signal", "signal": "atr_breakout", "label": "ATR breakout (continuation)"}
+  ]
+}

@@ -17,7 +17,7 @@ import sys
 import time
 from pathlib import Path
 
-from . import config, feeds, kalshi, learner, model
+from . import config, feeds, kalshi, learner, model, ta_forward
 
 ROOT = Path(__file__).resolve().parent.parent
 GOAL_DAYS = int(os.environ.get("FORWARD_DAYS", "14"))
@@ -179,6 +179,10 @@ def forward_tick(out):
             log("learner spec changed after its start - learner rows disabled this run (delete learn/ to restart deliberately)")
             lstart = None
 
+    # ---- technical-analysis strategies: own start times, nightly models (the strategies above are unaffected)
+    tsp = ta_forward.spec()
+    tactive = ta_forward.ensure_start(out, tsp, now, log)
+
     trades_p = out / "forward" / "trades.jsonl"
     rows = read_trades(trades_p)
     done = {r["t"] for r in rows}
@@ -229,7 +233,16 @@ def forward_tick(out):
                 row["h"] = hashlib.sha256((last_h + json.dumps(row, sort_keys=True)).encode()).hexdigest()[:16]
                 last_h = row["h"]
                 new_rows.append(row)
-        log("logged", m["ticker"], m["result"].upper(), {r["s"]: (r["status"], r.get("net")) for r in new_rows[-len(strategies):]})
+        for row in ta_forward.rows_for_window(out, tsp, tactive, m, kb, log):
+            sid = row["s"]
+            if row.get("took"):
+                cum[sid] = round(cum.get(sid, 0.0) + row["net"], 4)
+            row["cum"] = round(cum.get(sid, 0.0), 4)
+            row["logged"] = int(time.time())
+            row["h"] = hashlib.sha256((last_h + json.dumps(row, sort_keys=True)).encode()).hexdigest()[:16]
+            last_h = row["h"]
+            new_rows.append(row)
+        log("logged", m["ticker"], m["result"].upper(), {r["s"]: (r["status"], r.get("net")) for r in new_rows if r["t"] == m["ticker"]})
     if new_rows:
         with open(trades_p, "a") as f:
             for r in new_rows:
@@ -246,6 +259,12 @@ def build_summary(out, start, strategies, rows):
     strategies = list(strategies)
     if lspec and lstart:
         strategies.append({"id": "learn", "label": lspec["label"], "role": "learner", "model": "learn", "minute": None, "min_edge": None})
+    tsp = ta_forward.spec()
+    tst = jload(Path(out) / "ta" / "start.json", {"strategies": {}})["strategies"]
+    for tsx in (tsp or {}).get("strategies", []):
+        if tsx["id"] in tst:
+            strategies.append({"id": tsx["id"], "label": tsx["label"], "role": "ta", "model": tsx["kind"], "minute": ta_forward.ta_bt.MINUTE,
+                               "min_edge": (tsp or {}).get("edge")})
     by = {s["id"]: [] for s in strategies}
     for r in rows:
         if r["s"] in by:
@@ -306,7 +325,9 @@ def build_summary(out, start, strategies, rows):
             "walk_forward": ({k: v for k, v in wf.items() if k != "curve"} if wf else None),
             "note": "Params are re-picked once per ET day on windows that settled before the retune moment; each forward trade records the params used (par/pd). Own start time; the other five strategies are frozen and unaffected.",
         }
+    ta_block = ta_forward.summary_block(out, tsp, {k: v["start_ts"] for k, v in tst.items()}) if tsp else None
     summary = {
+        "ta": ta_block,
         "learner": learner_block,
         "generated_ts": int(now), "start_ts": start["start_ts"], "goal_end_ts": start["start_ts"] + GOAL_DAYS * 86400,
         "days_elapsed": round(max(0, now - start["start_ts"]) / 86400, 3), "goal_days": GOAL_DAYS,
@@ -395,8 +416,11 @@ def daily(out, force=False):
     jdump(meta_p, meta)
     from . import backfill, db, stats          # these read DATA_DIR (temp dir set by the workflow)
     con = db.init()
-    log("daily: syncing all settled windows")
-    backfill.sync_windows(con, full_history=True)
+    t_daily = time.time()
+    fresh_db = db.get_meta(con, "hist_done") is None
+    log("daily: syncing settled windows", "(full history: new DB)" if fresh_db else "(incremental: cached DB)")
+    backfill.sync_windows(con, full_history=fresh_db)
+    log(f"daily: windows synced at +{time.time() - t_daily:.0f}s")
     log("daily: Coinbase candles")
     backfill.sync_spot(con, config.BACKFILL_DAYS)
     log("daily: replaying windows for the backtest")
@@ -443,14 +467,21 @@ def daily(out, force=False):
                 log("daily: learner walk-forward", {k: wf[k] for k in ("days", "trades", "net")})
     except Exception as e:
         log("daily: learner step failed (backtest outputs still written):", repr(e))
+    # ---- technical-analysis models: fit once per ET day on windows settled before now
+    try:
+        log(f"daily: TA nightly fit at +{time.time() - t_daily:.0f}s")
+        ta_forward.nightly(con, out, ta_forward.spec(), time.time(), log=log)
+    except Exception as e:
+        log("daily: TA nightly failed (other outputs still written):", repr(e))
     meta["last_daily_ts"] = int(time.time())
+    meta["last_daily_secs"] = int(time.time() - t_daily)
     jdump(meta_p, meta)
-    log("daily: done")
+    log(f"daily: done in {time.time() - t_daily:.0f}s")
 
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("mode", choices=["tick", "daily"])
+    ap.add_argument("mode", choices=["tick", "daily", "daily-due"])
     ap.add_argument("--out", default="ghdata")
     ap.add_argument("--force", action="store_true")
     a = ap.parse_args()
@@ -465,6 +496,12 @@ def main():
         meta.update(last_tick_ts=int(time.time()), run_id=os.environ.get("GITHUB_RUN_ID"))
         jdump(out / "meta.json", meta)
         log("tick done; default strategy:", next(s for s in summary["strategies"] if s["id"] == "dist5")["trades"], "trades")
+    elif a.mode == "daily-due":
+        meta = jload(out / "meta.json", {})
+        now0 = time.time()
+        due = a.force or (learner.et_date(meta.get("last_daily_ts", 0)) != learner.et_date(now0) and not (
+            now0 - meta.get("last_daily_attempt_ts", 0) < 3 * 3600 and meta.get("last_daily_attempt_ts", 0) > meta.get("last_daily_ts", 0)))
+        print("true" if due else "false")
     else:
         daily(out, a.force)
 

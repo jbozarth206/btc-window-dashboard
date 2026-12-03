@@ -227,6 +227,20 @@ Turn off sleep (Windows: Power & sleep → Never; macOS: `sudo pmset -a sleep 0`
 
 ---
 
+## 4b. Technical-analysis bots (paper only)
+
+`btcwin/ta.py` computes classic day-trading indicators on Coinbase 1-minute BTC candles, using only candles that had **closed before the decision minute** (tests poison future bars to prove it):
+RSI, MACD, EMA 9/21 and SMA 20/50 crosses, Bollinger bands + squeeze, VWAP distance, ATR / volatility regime, Stochastic, momentum (ROC), volume spikes,
+Fibonacci retracement (38.2/50/61.8 % of the last swing), swing support/resistance, and chart patterns from pivot geometry
+(higher-highs/lower-lows structure, rising/falling wedge, bull/bear flag, double top/bottom). Each one is a "signal" that says UP or DOWN.
+
+* **Single signals** are calibrated against the market: `P(up) = sigmoid(logit(market mid) + a + b*signal)`, fit nightly, trade only in the signal's direction and only if P beats the Kalshi ask by >= 3 cents (same fee/fill rules as everything else, minute 5).
+* **TA ensemble**: ridge logistic regression on all 21 features + all 20 signals + the distance model, offset by the market price; lambda picked on the last 7 training days; **abstains** for the day if it cannot beat the market's own log-loss on that validation week.
+* **Research** (`python -m btcwin.ta_research --db data/research.sqlite3 --out research/ta_backtest_2026-12-02.json`): 91 days of data, walk-forward by ET day (each day traded with models fit on the prior 28 days only), 64 out-of-sample days. The last 21 days are a holdout. A signal goes forward only if it was positive in discovery (>= 30 trades) **and** the holdout (>= 15 trades); max 3.
+* **Multiple testing:** 21 strategies were tested, so ~1 will look "significant" at 95 % by luck. The table shows a Bonferroni-style interval; nothing passed it. The forward test is the real check.
+* Result on 2026-12-02: only **ATR breakout** passed the rule; it and the ensemble (which lost in the backtest - it is kept as the honest "learn everything" baseline) are forward-tested from 8:30 PM ET Dec 2 as `ta_atr_breakout` and `ta_ens`. Trend-following signals (MACD/EMA/SMA/VWAP trend, wedge, S/R break) never reached a 3c edge - their fitted effect was <= 0, i.e. the market price already contains them.
+* Forward plumbing: `ta_strategies.json` (frozen once started), `data:ta/models.json` (append-only nightly fits), `data:ta/start.json`, `data:ta/backtest.json`. Rows go into the same hash-chained `forward/trades.jsonl`. The original 5 strategies and `learn` are untouched.
+
 ## 5. Limits, quirks & honesty
 
 * **15-minute BTC direction is close to a coin flip.** Across ~33,000 settled windows the up-rate is

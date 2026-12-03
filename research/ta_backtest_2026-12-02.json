@@ -1,0 +1,1366 @@
+{
+ "generated_ts": 1796260510,
+ "paper_only": true,
+ "minute": 5,
+ "edge": 0.03,
+ "train_days": 28,
+ "data_from": "2026-09-02",
+ "data_to": "2026-12-02",
+ "windows": 8599,
+ "oos_from": "2026-09-30",
+ "oos_to": "2026-12-02",
+ "oos_days": 64,
+ "holdout_from": "2026-11-12",
+ "holdout_days": 21,
+ "fav5": {
+  "full": {
+   "trades": 6040,
+   "wins": 4276,
+   "net": -131.28,
+   "hit": 0.7079,
+   "avg": -0.0217,
+   "ci95": [
+    -0.0328,
+    -0.0107
+   ],
+   "ci_bonf": [
+    -0.0389,
+    -0.0046
+   ]
+  },
+  "discovery": {
+   "trades": 4065,
+   "wins": 2907,
+   "net": -62.81,
+   "hit": 0.7151,
+   "avg": -0.0155,
+   "ci95": [
+    -0.0288,
+    -0.0021
+   ],
+   "ci_bonf": [
+    -0.0362,
+    0.0053
+   ]
+  },
+  "holdout": {
+   "trades": 1975,
+   "wins": 1369,
+   "net": -68.47,
+   "hit": 0.6932,
+   "avg": -0.0347,
+   "ci95": [
+    -0.0542,
+    -0.0151
+   ],
+   "ci_bonf": [
+    -0.065,
+    -0.0043
+   ]
+  }
+ },
+ "signals": [
+  {
+   "id": "rsi_rev",
+   "title": "RSI reversal",
+   "info": "RSI(14) below 30 = oversold -> expect a bounce up; above 70 = overbought -> expect a dip.",
+   "full": {
+    "trades": 5,
+    "wins": 1,
+    "net": -0.25,
+    "hit": 0.2,
+    "avg": -0.05,
+    "ci95": [
+     -0.4821,
+     0.3821
+    ],
+    "ci_bonf": [
+     -0.7202,
+     0.6202
+    ],
+    "fav5_same_windows_net": 0.04
+   },
+   "discovery": {
+    "trades": 0,
+    "wins": 0,
+    "net": 0,
+    "hit": null,
+    "avg": null,
+    "ci95": null,
+    "ci_bonf": null
+   },
+   "holdout": {
+    "trades": 5,
+    "wins": 1,
+    "net": -0.25,
+    "hit": 0.2,
+    "avg": -0.05,
+    "ci95": [
+     -0.4821,
+     0.3821
+    ],
+    "ci_bonf": [
+     -0.7202,
+     0.6202
+    ],
+    "fav5_same_windows_net": 0.04
+   },
+   "beats_fav5": false,
+   "bonf_positive": false
+  },
+  {
+   "id": "rsi_trend",
+   "title": "RSI trend",
+   "info": "RSI(14) above 60 = buyers in control -> up; below 40 -> down.",
+   "full": {
+    "trades": 13,
+    "wins": 6,
+    "net": -1.29,
+    "hit": 0.4615,
+    "avg": -0.0992,
+    "ci95": [
+     -0.3523,
+     0.1538
+    ],
+    "ci_bonf": [
+     -0.4917,
+     0.2933
+    ],
+    "fav5_same_windows_net": 3.04
+   },
+   "discovery": {
+    "trades": 13,
+    "wins": 6,
+    "net": -1.29,
+    "hit": 0.4615,
+    "avg": -0.0992,
+    "ci95": [
+     -0.3523,
+     0.1538
+    ],
+    "ci_bonf": [
+     -0.4917,
+     0.2933
+    ],
+    "fav5_same_windows_net": 3.04
+   },
+   "holdout": {
+    "trades": 0,
+    "wins": 0,
+    "net": 0,
+    "hit": null,
+    "avg": null,
+    "ci95": null,
+    "ci_bonf": null
+   },
+   "beats_fav5": false,
+   "bonf_positive": false
+  },
+  {
+   "id": "macd_cross",
+   "title": "MACD cross",
+   "info": "MACD line just crossed its signal line (last 3 min): up-cross -> up, down-cross -> down.",
+   "full": {
+    "trades": 82,
+    "wins": 42,
+    "net": -6.5,
+    "hit": 0.5122,
+    "avg": -0.0793,
+    "ci95": [
+     -0.1836,
+     0.0251
+    ],
+    "ci_bonf": [
+     -0.2411,
+     0.0826
+    ],
+    "fav5_same_windows_net": 1.15
+   },
+   "discovery": {
+    "trades": 78,
+    "wins": 42,
+    "net": -4.4,
+    "hit": 0.5385,
+    "avg": -0.0564,
+    "ci95": [
+     -0.1635,
+     0.0507
+    ],
+    "ci_bonf": [
+     -0.2226,
+     0.1098
+    ],
+    "fav5_same_windows_net": 1.63
+   },
+   "holdout": {
+    "trades": 4,
+    "wins": 0,
+    "net": -2.1,
+    "hit": 0.0,
+    "avg": -0.525,
+    "ci95": [
+     -0.6422,
+     -0.4078
+    ],
+    "ci_bonf": [
+     -0.7068,
+     -0.3432
+    ],
+    "fav5_same_windows_net": -0.48
+   },
+   "beats_fav5": false,
+   "bonf_positive": false
+  },
+  {
+   "id": "macd_trend",
+   "title": "MACD trend",
+   "info": "MACD histogram above zero -> up momentum; below -> down.",
+   "full": {
+    "trades": 0,
+    "wins": 0,
+    "net": 0,
+    "hit": null,
+    "avg": null,
+    "ci95": null,
+    "ci_bonf": null
+   },
+   "discovery": {
+    "trades": 0,
+    "wins": 0,
+    "net": 0,
+    "hit": null,
+    "avg": null,
+    "ci95": null,
+    "ci_bonf": null
+   },
+   "holdout": {
+    "trades": 0,
+    "wins": 0,
+    "net": 0,
+    "hit": null,
+    "avg": null,
+    "ci95": null,
+    "ci_bonf": null
+   },
+   "beats_fav5": false,
+   "bonf_positive": false
+  },
+  {
+   "id": "ema_cross",
+   "title": "EMA 9/21",
+   "info": "Fast EMA(9) above slow EMA(21) -> uptrend; below -> downtrend.",
+   "full": {
+    "trades": 0,
+    "wins": 0,
+    "net": 0,
+    "hit": null,
+    "avg": null,
+    "ci95": null,
+    "ci_bonf": null
+   },
+   "discovery": {
+    "trades": 0,
+    "wins": 0,
+    "net": 0,
+    "hit": null,
+    "avg": null,
+    "ci95": null,
+    "ci_bonf": null
+   },
+   "holdout": {
+    "trades": 0,
+    "wins": 0,
+    "net": 0,
+    "hit": null,
+    "avg": null,
+    "ci95": null,
+    "ci_bonf": null
+   },
+   "beats_fav5": false,
+   "bonf_positive": false
+  },
+  {
+   "id": "sma_cross",
+   "title": "SMA 20/50",
+   "info": "SMA(20) above SMA(50) -> uptrend (golden-cross style); below -> downtrend.",
+   "full": {
+    "trades": 0,
+    "wins": 0,
+    "net": 0,
+    "hit": null,
+    "avg": null,
+    "ci95": null,
+    "ci_bonf": null
+   },
+   "discovery": {
+    "trades": 0,
+    "wins": 0,
+    "net": 0,
+    "hit": null,
+    "avg": null,
+    "ci95": null,
+    "ci_bonf": null
+   },
+   "holdout": {
+    "trades": 0,
+    "wins": 0,
+    "net": 0,
+    "hit": null,
+    "avg": null,
+    "ci95": null,
+    "ci_bonf": null
+   },
+   "beats_fav5": false,
+   "bonf_positive": false
+  },
+  {
+   "id": "bb_rev",
+   "title": "Bollinger reversal",
+   "info": "Close outside the 2-sigma Bollinger band -> expect a snap back inside.",
+   "full": {
+    "trades": 0,
+    "wins": 0,
+    "net": 0,
+    "hit": null,
+    "avg": null,
+    "ci95": null,
+    "ci_bonf": null
+   },
+   "discovery": {
+    "trades": 0,
+    "wins": 0,
+    "net": 0,
+    "hit": null,
+    "avg": null,
+    "ci95": null,
+    "ci_bonf": null
+   },
+   "holdout": {
+    "trades": 0,
+    "wins": 0,
+    "net": 0,
+    "hit": null,
+    "avg": null,
+    "ci95": null,
+    "ci_bonf": null
+   },
+   "beats_fav5": false,
+   "bonf_positive": false
+  },
+  {
+   "id": "bb_squeeze",
+   "title": "Bollinger squeeze breakout",
+   "info": "Bands unusually narrow, then price closes outside one -> follow the breakout.",
+   "full": {
+    "trades": 56,
+    "wins": 45,
+    "net": 1.88,
+    "hit": 0.8036,
+    "avg": 0.0335,
+    "ci95": [
+     -0.0696,
+     0.1366
+    ],
+    "ci_bonf": [
+     -0.1264,
+     0.1934
+    ],
+    "fav5_same_windows_net": 1.88
+   },
+   "discovery": {
+    "trades": 15,
+    "wins": 11,
+    "net": -0.39,
+    "hit": 0.7333,
+    "avg": -0.026,
+    "ci95": [
+     -0.2666,
+     0.2146
+    ],
+    "ci_bonf": [
+     -0.3992,
+     0.3472
+    ],
+    "fav5_same_windows_net": -0.39
+   },
+   "holdout": {
+    "trades": 41,
+    "wins": 34,
+    "net": 2.27,
+    "hit": 0.8293,
+    "avg": 0.0552,
+    "ci95": [
+     -0.056,
+     0.1665
+    ],
+    "ci_bonf": [
+     -0.1173,
+     0.2278
+    ],
+    "fav5_same_windows_net": 2.27
+   },
+   "beats_fav5": true,
+   "bonf_positive": false
+  },
+  {
+   "id": "vwap_trend",
+   "title": "VWAP",
+   "info": "Price above the rolling 60-min volume-weighted average -> up; below -> down.",
+   "full": {
+    "trades": 0,
+    "wins": 0,
+    "net": 0,
+    "hit": null,
+    "avg": null,
+    "ci95": null,
+    "ci_bonf": null
+   },
+   "discovery": {
+    "trades": 0,
+    "wins": 0,
+    "net": 0,
+    "hit": null,
+    "avg": null,
+    "ci95": null,
+    "ci_bonf": null
+   },
+   "holdout": {
+    "trades": 0,
+    "wins": 0,
+    "net": 0,
+    "hit": null,
+    "avg": null,
+    "ci95": null,
+    "ci_bonf": null
+   },
+   "beats_fav5": false,
+   "bonf_positive": false
+  },
+  {
+   "id": "stoch_rev",
+   "title": "Stochastic",
+   "info": "%K under 20 crossing up through %D -> up; over 80 crossing down -> down.",
+   "full": {
+    "trades": 129,
+    "wins": 66,
+    "net": 6.54,
+    "hit": 0.5116,
+    "avg": 0.0507,
+    "ci95": [
+     -0.0351,
+     0.1365
+    ],
+    "ci_bonf": [
+     -0.0824,
+     0.1838
+    ],
+    "fav5_same_windows_net": -13.68
+   },
+   "discovery": {
+    "trades": 22,
+    "wins": 13,
+    "net": 2.32,
+    "hit": 0.5909,
+    "avg": 0.1055,
+    "ci95": [
+     -0.0987,
+     0.3096
+    ],
+    "ci_bonf": [
+     -0.2112,
+     0.4221
+    ],
+    "fav5_same_windows_net": -0.18
+   },
+   "holdout": {
+    "trades": 107,
+    "wins": 53,
+    "net": 4.22,
+    "hit": 0.4953,
+    "avg": 0.0394,
+    "ci95": [
+     -0.0554,
+     0.1342
+    ],
+    "ci_bonf": [
+     -0.1076,
+     0.1865
+    ],
+    "fav5_same_windows_net": -13.5
+   },
+   "beats_fav5": true,
+   "bonf_positive": false
+  },
+  {
+   "id": "roc_mom",
+   "title": "Momentum / ROC",
+   "info": "Last 10 min moved more than ~1 ATR -> expect continuation.",
+   "full": {
+    "trades": 54,
+    "wins": 32,
+    "net": -4.81,
+    "hit": 0.5926,
+    "avg": -0.0891,
+    "ci95": [
+     -0.2151,
+     0.0369
+    ],
+    "ci_bonf": [
+     -0.2845,
+     0.1064
+    ],
+    "fav5_same_windows_net": -1.83
+   },
+   "discovery": {
+    "trades": 35,
+    "wins": 20,
+    "net": -2.77,
+    "hit": 0.5714,
+    "avg": -0.0791,
+    "ci95": [
+     -0.2356,
+     0.0773
+    ],
+    "ci_bonf": [
+     -0.3218,
+     0.1635
+    ],
+    "fav5_same_windows_net": 0.21
+   },
+   "holdout": {
+    "trades": 19,
+    "wins": 12,
+    "net": -2.04,
+    "hit": 0.6316,
+    "avg": -0.1074,
+    "ci95": [
+     -0.3256,
+     0.1108
+    ],
+    "ci_bonf": [
+     -0.4458,
+     0.2311
+    ],
+    "fav5_same_windows_net": -2.04
+   },
+   "beats_fav5": false,
+   "bonf_positive": false
+  },
+  {
+   "id": "vol_spike",
+   "title": "Volume spike",
+   "info": "Last 3 min volume >= 3x normal -> follow the direction of that move.",
+   "full": {
+    "trades": 47,
+    "wins": 19,
+    "net": -9.19,
+    "hit": 0.4043,
+    "avg": -0.1955,
+    "ci95": [
+     -0.3397,
+     -0.0514
+    ],
+    "ci_bonf": [
+     -0.4191,
+     0.028
+    ],
+    "fav5_same_windows_net": -7.12
+   },
+   "discovery": {
+    "trades": 47,
+    "wins": 19,
+    "net": -9.19,
+    "hit": 0.4043,
+    "avg": -0.1955,
+    "ci95": [
+     -0.3397,
+     -0.0514
+    ],
+    "ci_bonf": [
+     -0.4191,
+     0.028
+    ],
+    "fav5_same_windows_net": -7.12
+   },
+   "holdout": {
+    "trades": 0,
+    "wins": 0,
+    "net": 0,
+    "hit": null,
+    "avg": null,
+    "ci95": null,
+    "ci_bonf": null
+   },
+   "beats_fav5": false,
+   "bonf_positive": false
+  },
+  {
+   "id": "atr_breakout",
+   "title": "ATR breakout",
+   "info": "5-min move bigger than 3x the average 1-min range -> continuation.",
+   "full": {
+    "trades": 344,
+    "wins": 304,
+    "net": 9.41,
+    "hit": 0.8837,
+    "avg": 0.0274,
+    "ci95": [
+     -0.0052,
+     0.0599
+    ],
+    "ci_bonf": [
+     -0.0232,
+     0.0779
+    ],
+    "fav5_same_windows_net": 10.22
+   },
+   "discovery": {
+    "trades": 243,
+    "wins": 208,
+    "net": 3.73,
+    "hit": 0.856,
+    "avg": 0.0153,
+    "ci95": [
+     -0.0271,
+     0.0578
+    ],
+    "ci_bonf": [
+     -0.0505,
+     0.0812
+    ],
+    "fav5_same_windows_net": 4.54
+   },
+   "holdout": {
+    "trades": 101,
+    "wins": 96,
+    "net": 5.69,
+    "hit": 0.9505,
+    "avg": 0.0563,
+    "ci95": [
+     0.0132,
+     0.0994
+    ],
+    "ci_bonf": [
+     -0.0105,
+     0.1232
+    ],
+    "fav5_same_windows_net": 5.69
+   },
+   "beats_fav5": true,
+   "bonf_positive": false
+  },
+  {
+   "id": "fib_bounce",
+   "title": "Fibonacci bounce",
+   "info": "Price pulled back to the 38.2/50/61.8% level of the last 2h swing -> expect the swing to resume.",
+   "full": {
+    "trades": 91,
+    "wins": 40,
+    "net": -5.58,
+    "hit": 0.4396,
+    "avg": -0.0613,
+    "ci95": [
+     -0.1619,
+     0.0393
+    ],
+    "ci_bonf": [
+     -0.2174,
+     0.0947
+    ],
+    "fav5_same_windows_net": -2.0
+   },
+   "discovery": {
+    "trades": 0,
+    "wins": 0,
+    "net": 0,
+    "hit": null,
+    "avg": null,
+    "ci95": null,
+    "ci_bonf": null
+   },
+   "holdout": {
+    "trades": 91,
+    "wins": 40,
+    "net": -5.58,
+    "hit": 0.4396,
+    "avg": -0.0613,
+    "ci95": [
+     -0.1619,
+     0.0393
+    ],
+    "ci_bonf": [
+     -0.2174,
+     0.0947
+    ],
+    "fav5_same_windows_net": -2.0
+   },
+   "beats_fav5": false,
+   "bonf_positive": false
+  },
+  {
+   "id": "sr_bounce",
+   "title": "Support/resistance bounce",
+   "info": "Price sitting just above the last swing low (support) -> up; just under the last swing high -> down.",
+   "full": {
+    "trades": 128,
+    "wins": 52,
+    "net": -1.0,
+    "hit": 0.4062,
+    "avg": -0.0078,
+    "ci95": [
+     -0.0929,
+     0.0772
+    ],
+    "ci_bonf": [
+     -0.1397,
+     0.1241
+    ],
+    "fav5_same_windows_net": -9.99
+   },
+   "discovery": {
+    "trades": 41,
+    "wins": 15,
+    "net": -3.89,
+    "hit": 0.3659,
+    "avg": -0.0949,
+    "ci95": [
+     -0.2392,
+     0.0495
+    ],
+    "ci_bonf": [
+     -0.3188,
+     0.129
+    ],
+    "fav5_same_windows_net": -0.1
+   },
+   "holdout": {
+    "trades": 87,
+    "wins": 37,
+    "net": 2.89,
+    "hit": 0.4253,
+    "avg": 0.0332,
+    "ci95": [
+     -0.0713,
+     0.1377
+    ],
+    "ci_bonf": [
+     -0.1288,
+     0.1953
+    ],
+    "fav5_same_windows_net": -9.89
+   },
+   "beats_fav5": true,
+   "bonf_positive": false
+  },
+  {
+   "id": "sr_break",
+   "title": "Support/resistance break",
+   "info": "Close above the last swing high -> breakout up; below the last swing low -> breakdown.",
+   "full": {
+    "trades": 0,
+    "wins": 0,
+    "net": 0,
+    "hit": null,
+    "avg": null,
+    "ci95": null,
+    "ci_bonf": null
+   },
+   "discovery": {
+    "trades": 0,
+    "wins": 0,
+    "net": 0,
+    "hit": null,
+    "avg": null,
+    "ci95": null,
+    "ci_bonf": null
+   },
+   "holdout": {
+    "trades": 0,
+    "wins": 0,
+    "net": 0,
+    "hit": null,
+    "avg": null,
+    "ci95": null,
+    "ci_bonf": null
+   },
+   "beats_fav5": false,
+   "bonf_positive": false
+  },
+  {
+   "id": "structure",
+   "title": "Trend structure",
+   "info": "Higher highs + higher lows -> uptrend; lower highs + lower lows -> downtrend.",
+   "full": {
+    "trades": 29,
+    "wins": 11,
+    "net": -3.85,
+    "hit": 0.3793,
+    "avg": -0.1328,
+    "ci95": [
+     -0.3111,
+     0.0456
+    ],
+    "ci_bonf": [
+     -0.4094,
+     0.1439
+    ],
+    "fav5_same_windows_net": 0.67
+   },
+   "discovery": {
+    "trades": 0,
+    "wins": 0,
+    "net": 0,
+    "hit": null,
+    "avg": null,
+    "ci95": null,
+    "ci_bonf": null
+   },
+   "holdout": {
+    "trades": 29,
+    "wins": 11,
+    "net": -3.85,
+    "hit": 0.3793,
+    "avg": -0.1328,
+    "ci95": [
+     -0.3111,
+     0.0456
+    ],
+    "ci_bonf": [
+     -0.4094,
+     0.1439
+    ],
+    "fav5_same_windows_net": 0.67
+   },
+   "beats_fav5": false,
+   "bonf_positive": false
+  },
+  {
+   "id": "wedge",
+   "title": "Wedge",
+   "info": "Falling wedge (lower highs/lows converging) is bullish; rising wedge is bearish.",
+   "full": {
+    "trades": 0,
+    "wins": 0,
+    "net": 0,
+    "hit": null,
+    "avg": null,
+    "ci95": null,
+    "ci_bonf": null
+   },
+   "discovery": {
+    "trades": 0,
+    "wins": 0,
+    "net": 0,
+    "hit": null,
+    "avg": null,
+    "ci95": null,
+    "ci_bonf": null
+   },
+   "holdout": {
+    "trades": 0,
+    "wins": 0,
+    "net": 0,
+    "hit": null,
+    "avg": null,
+    "ci95": null,
+    "ci_bonf": null
+   },
+   "beats_fav5": false,
+   "bonf_positive": false
+  },
+  {
+   "id": "flag",
+   "title": "Bull/bear flag",
+   "info": "Sharp move (pole) then a tight drift the other way (flag) -> continuation of the pole.",
+   "full": {
+    "trades": 86,
+    "wins": 43,
+    "net": 2.69,
+    "hit": 0.5,
+    "avg": 0.0312,
+    "ci95": [
+     -0.0697,
+     0.1322
+    ],
+    "ci_bonf": [
+     -0.1254,
+     0.1878
+    ],
+    "fav5_same_windows_net": -4.3
+   },
+   "discovery": {
+    "trades": 82,
+    "wins": 41,
+    "net": 2.86,
+    "hit": 0.5,
+    "avg": 0.0348,
+    "ci95": [
+     -0.0674,
+     0.1371
+    ],
+    "ci_bonf": [
+     -0.1238,
+     0.1935
+    ],
+    "fav5_same_windows_net": -1.93
+   },
+   "holdout": {
+    "trades": 4,
+    "wins": 2,
+    "net": -0.17,
+    "hit": 0.5,
+    "avg": -0.0425,
+    "ci95": [
+     -0.6848,
+     0.5998
+    ],
+    "ci_bonf": [
+     -1.0388,
+     0.9538
+    ],
+    "fav5_same_windows_net": -2.37
+   },
+   "beats_fav5": true,
+   "bonf_positive": false
+  },
+  {
+   "id": "double",
+   "title": "Double bottom/top",
+   "info": "Two similar lows with a bounce between -> up; two similar highs -> down.",
+   "full": {
+    "trades": 132,
+    "wins": 59,
+    "net": -9.55,
+    "hit": 0.447,
+    "avg": -0.0723,
+    "ci95": [
+     -0.1558,
+     0.0111
+    ],
+    "ci_bonf": [
+     -0.2018,
+     0.0571
+    ],
+    "fav5_same_windows_net": -5.62
+   },
+   "discovery": {
+    "trades": 121,
+    "wins": 54,
+    "net": -9.24,
+    "hit": 0.4463,
+    "avg": -0.0764,
+    "ci95": [
+     -0.1632,
+     0.0105
+    ],
+    "ci_bonf": [
+     -0.211,
+     0.0583
+    ],
+    "fav5_same_windows_net": -4.23
+   },
+   "holdout": {
+    "trades": 11,
+    "wins": 5,
+    "net": -0.31,
+    "hit": 0.4545,
+    "avg": -0.0282,
+    "ci95": [
+     -0.3421,
+     0.2858
+    ],
+    "ci_bonf": [
+     -0.5151,
+     0.4588
+    ],
+    "fav5_same_windows_net": -1.39
+   },
+   "beats_fav5": false,
+   "bonf_positive": false
+  },
+  {
+   "id": "ensemble",
+   "title": "TA ensemble",
+   "info": "Ridge logistic regression on every feature above + the distance model, offset by the market price; retrained nightly; abstains when it can't beat the market on validation.",
+   "full": {
+    "trades": 829,
+    "wins": 437,
+    "net": -23.22,
+    "hit": 0.5271,
+    "avg": -0.028,
+    "ci95": [
+     -0.0588,
+     0.0028
+    ],
+    "ci_bonf": [
+     -0.0757,
+     0.0197
+    ],
+    "fav5_same_windows_net": -25.75
+   },
+   "discovery": {
+    "trades": 378,
+    "wins": 200,
+    "net": -16.44,
+    "hit": 0.5291,
+    "avg": -0.0435,
+    "ci95": [
+     -0.0884,
+     0.0015
+    ],
+    "ci_bonf": [
+     -0.1132,
+     0.0262
+    ],
+    "fav5_same_windows_net": -3.5
+   },
+   "holdout": {
+    "trades": 451,
+    "wins": 237,
+    "net": -6.78,
+    "hit": 0.5255,
+    "avg": -0.015,
+    "ci95": [
+     -0.0572,
+     0.0272
+    ],
+    "ci_bonf": [
+     -0.0805,
+     0.0504
+    ],
+    "fav5_same_windows_net": -22.25
+   },
+   "beats_fav5": false,
+   "bonf_positive": false
+  }
+ ],
+ "picked": [
+  "atr_breakout"
+ ],
+ "pick_rule": "positive net in discovery (>=30 trades) AND positive net in the holdout (>=15 trades); top 3 by holdout net",
+ "multiple_testing": "21 strategies were tested. At 95% confidence about 1 in 20 looks 'significant' by pure luck, so single good numbers mean little. ci_bonf is a Bonferroni-style interval (z~3.04) for 21 tests; only a positive lower bound there would be real evidence. The holdout was also used to pick, so the forward test is the real check.",
+ "ensemble_days": [
+  {
+   "date": "2026-09-30",
+   "abstain": true,
+   "lam": 300.0
+  },
+  {
+   "date": "2026-10-01",
+   "abstain": true,
+   "lam": 300.0
+  },
+  {
+   "date": "2026-10-02",
+   "abstain": false,
+   "lam": 300.0
+  },
+  {
+   "date": "2026-10-03",
+   "abstain": true,
+   "lam": 300.0
+  },
+  {
+   "date": "2026-10-04",
+   "abstain": false,
+   "lam": 300.0
+  },
+  {
+   "date": "2026-10-05",
+   "abstain": false,
+   "lam": 300.0
+  },
+  {
+   "date": "2026-10-06",
+   "abstain": true,
+   "lam": 300.0
+  },
+  {
+   "date": "2026-10-07",
+   "abstain": true,
+   "lam": 300.0
+  },
+  {
+   "date": "2026-10-08",
+   "abstain": true,
+   "lam": 300.0
+  },
+  {
+   "date": "2026-10-09",
+   "abstain": true,
+   "lam": 300.0
+  },
+  {
+   "date": "2026-10-10",
+   "abstain": true,
+   "lam": 300.0
+  },
+  {
+   "date": "2026-10-11",
+   "abstain": true,
+   "lam": 300.0
+  },
+  {
+   "date": "2026-10-12",
+   "abstain": true,
+   "lam": 300.0
+  },
+  {
+   "date": "2026-10-13",
+   "abstain": true,
+   "lam": 300.0
+  },
+  {
+   "date": "2026-10-14",
+   "abstain": false,
+   "lam": 300.0
+  },
+  {
+   "date": "2026-10-15",
+   "abstain": true,
+   "lam": 300.0
+  },
+  {
+   "date": "2026-10-16",
+   "abstain": true,
+   "lam": 300.0
+  },
+  {
+   "date": "2026-10-17",
+   "abstain": true,
+   "lam": 300.0
+  },
+  {
+   "date": "2026-10-18",
+   "abstain": true,
+   "lam": 300.0
+  },
+  {
+   "date": "2026-10-19",
+   "abstain": false,
+   "lam": 300.0
+  },
+  {
+   "date": "2026-10-20",
+   "abstain": true,
+   "lam": 300.0
+  },
+  {
+   "date": "2026-10-21",
+   "abstain": true,
+   "lam": 300.0
+  },
+  {
+   "date": "2026-10-22",
+   "abstain": false,
+   "lam": 10.0
+  },
+  {
+   "date": "2026-10-23",
+   "abstain": false,
+   "lam": 10.0
+  },
+  {
+   "date": "2026-10-24",
+   "abstain": false,
+   "lam": 10.0
+  },
+  {
+   "date": "2026-10-25",
+   "abstain": true,
+   "lam": 10.0
+  },
+  {
+   "date": "2026-10-26",
+   "abstain": true,
+   "lam": 300.0
+  },
+  {
+   "date": "2026-10-27",
+   "abstain": true,
+   "lam": 10.0
+  },
+  {
+   "date": "2026-10-28",
+   "abstain": false,
+   "lam": 10.0
+  },
+  {
+   "date": "2026-10-29",
+   "abstain": false,
+   "lam": 30.0
+  },
+  {
+   "date": "2026-10-30",
+   "abstain": false,
+   "lam": 30.0
+  },
+  {
+   "date": "2026-10-31",
+   "abstain": false,
+   "lam": 300.0
+  },
+  {
+   "date": "2026-11-01",
+   "abstain": true,
+   "lam": 300.0
+  },
+  {
+   "date": "2026-11-02",
+   "abstain": true,
+   "lam": 300.0
+  },
+  {
+   "date": "2026-11-03",
+   "abstain": true,
+   "lam": 300.0
+  },
+  {
+   "date": "2026-11-04",
+   "abstain": true,
+   "lam": 300.0
+  },
+  {
+   "date": "2026-11-05",
+   "abstain": true,
+   "lam": 300.0
+  },
+  {
+   "date": "2026-11-06",
+   "abstain": true,
+   "lam": 300.0
+  },
+  {
+   "date": "2026-11-07",
+   "abstain": true,
+   "lam": 300.0
+  },
+  {
+   "date": "2026-11-08",
+   "abstain": true,
+   "lam": 300.0
+  },
+  {
+   "date": "2026-11-09",
+   "abstain": true,
+   "lam": 300.0
+  },
+  {
+   "date": "2026-11-10",
+   "abstain": false,
+   "lam": 100.0
+  },
+  {
+   "date": "2026-11-11",
+   "abstain": true,
+   "lam": 300.0
+  },
+  {
+   "date": "2026-11-12",
+   "abstain": true,
+   "lam": 300.0
+  },
+  {
+   "date": "2026-11-13",
+   "abstain": true,
+   "lam": 300.0
+  },
+  {
+   "date": "2026-11-14",
+   "abstain": true,
+   "lam": 300.0
+  },
+  {
+   "date": "2026-11-15",
+   "abstain": true,
+   "lam": 300.0
+  },
+  {
+   "date": "2026-11-16",
+   "abstain": true,
+   "lam": 300.0
+  },
+  {
+   "date": "2026-11-17",
+   "abstain": true,
+   "lam": 300.0
+  },
+  {
+   "date": "2026-11-18",
+   "abstain": true,
+   "lam": 100.0
+  },
+  {
+   "date": "2026-11-19",
+   "abstain": true,
+   "lam": 300.0
+  },
+  {
+   "date": "2026-11-20",
+   "abstain": false,
+   "lam": 30.0
+  },
+  {
+   "date": "2026-11-21",
+   "abstain": false,
+   "lam": 10.0
+  },
+  {
+   "date": "2026-11-22",
+   "abstain": false,
+   "lam": 10.0
+  },
+  {
+   "date": "2026-11-23",
+   "abstain": true,
+   "lam": 10.0
+  },
+  {
+   "date": "2026-11-24",
+   "abstain": false,
+   "lam": 30.0
+  },
+  {
+   "date": "2026-11-25",
+   "abstain": false,
+   "lam": 30.0
+  },
+  {
+   "date": "2026-11-26",
+   "abstain": false,
+   "lam": 100.0
+  },
+  {
+   "date": "2026-11-27",
+   "abstain": false,
+   "lam": 100.0
+  },
+  {
+   "date": "2026-11-28",
+   "abstain": false,
+   "lam": 100.0
+  },
+  {
+   "date": "2026-11-29",
+   "abstain": false,
+   "lam": 300.0
+  },
+  {
+   "date": "2026-11-30",
+   "abstain": false,
+   "lam": 300.0
+  },
+  {
+   "date": "2026-12-01",
+   "abstain": false,
+   "lam": 300.0
+  },
+  {
+   "date": "2026-12-02",
+   "abstain": false,
+   "lam": 30.0
+  }
+ ],
+ "ensemble_abstain_days": 39,
+ "method": "Walk-forward, out-of-sample only: each ET day is traded with models fit on the prior 28 days of windows that had settled before that midnight. Decision at minute 5 of each 15-min window, 1 contract at the Kalshi 1-min candle close ask, taker fee deducted, trade only if P beats the ask by >= 3 cents."
+}

@@ -52,3 +52,11 @@ def coinbase_candles(start_ts, end_ts):
     rows = get_json(url, timeout=10)
     # Coinbase rows are [time, low, high, open, close, volume]
     return [(int(r[0]), float(r[3]), float(r[2]), float(r[1]), float(r[4])) for r in rows]
+
+
+def coinbase_candles_v(start_ts, end_ts):
+    """Like coinbase_candles but keeps volume: -> list of (start_ts, o, h, l, c, v). Max 300 per call."""
+    iso = lambda t: time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(t))
+    url = COINBASE.format(p=config.PRODUCT) + f"candles?granularity=60&start={iso(start_ts)}&end={iso(end_ts)}"
+    rows = get_json(url, timeout=10)
+    return [(int(r[0]), float(r[3]), float(r[2]), float(r[1]), float(r[4]), float(r[5])) for r in rows]

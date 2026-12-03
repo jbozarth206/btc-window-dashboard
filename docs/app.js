@@ -8,7 +8,7 @@ const DATA = (window.DATA_BASE || `https://raw.githubusercontent.com/${REPO}/dat
 const $ = id => document.getElementById(id);
 const C = {teal:'#3ee6c9', green:'#37d98c', red:'#ff4d5e', amber:'#ffb224', text:'#e9eef3', muted:'#7b8794', dim:'#56606b', line:'#242b33', blue:'#6aa8ff', purple:'#c58bff'};
 const FONT = 'ui-monospace,"SF Mono",Menlo,Consolas,"DejaVu Sans Mono",monospace';
-const S = {fwd:null, cur:null, recent:null, bt:null, pat:null, candles:{}, ticks:[], feeds:{}, live:null};
+const S = {tabt:null, fwd:null, cur:null, recent:null, bt:null, pat:null, candles:{}, ticks:[], feeds:{}, live:null};
 
 /* ---------------- formatting ---------------- */
 const pad = n => String(n).padStart(2,'0');
@@ -146,11 +146,11 @@ function renderForward(){
   $('fwd-days').textContent = `day ${Math.min(days,f.goal_days).toFixed(1)} of ${f.goal_days} · ends ${new Date(f.goal_end_ts*1000).toLocaleDateString('en-US',{month:'short',day:'numeric'})}`;
   $('fwd-bar').style.width = Math.min(100, days/f.goal_days*100).toFixed(1)+'%';
   $('fwd-sub').textContent = d && d.trades ? `1 contract/trade · fees ${money(d.fees)} · started ${dayfmt(f.start_ts)} · ${f.coverage.windows_logged} windows logged` : `started ${dayfmt(f.start_ts)} — first result appears after the first window settles`;
-  const row = s => `<tr class="${s.role==='default'?'def':(s.role==='control'?'ctl':(s.role==='learner'?'lrn':''))}"><td>${LBL[s.id]||s.label}</td><td>${nf(s.trades)}</td><td>${s.trades?pct(s.hit,0):'—'}</td><td class="${s.net>=0?'up':'down'}">${s.trades?smoney(s.net):'—'}</td><td>${s.avg_net!=null?cts(s.avg_net*100):'—'}${s.ci95!=null?' <span class="mut">±'+(s.ci95*100).toFixed(1)+'</span>':''}</td><td class="${s.max_dd<0?'down':''}">${s.trades?money(s.max_dd):'—'}</td></tr>`;
+  const row = s => `<tr class="${s.role==='default'?'def':(s.role==='control'?'ctl':(s.role==='learner'?'lrn':(s.role==='ta'?'ta':'')))}"><td>${LBL[s.id]||s.label}</td><td>${nf(s.trades)}</td><td>${s.trades?pct(s.hit,0):'—'}</td><td class="${s.net>=0?'up':'down'}">${s.trades?smoney(s.net):'—'}</td><td>${s.avg_net!=null?cts(s.avg_net*100):'—'}${s.ci95!=null?' <span class="mut">±'+(s.ci95*100).toFixed(1)+'</span>':''}</td><td class="${s.max_dd<0?'down':''}">${s.trades?money(s.max_dd):'—'}</td></tr>`;
   $('tbl-fwd').innerHTML = '<tr><th>STRATEGY</th><th>TRADES</th><th>HIT</th><th>NET</th><th>AVG/TRADE ±95%</th><th>MAX DD</th></tr>' + f.strategies.map(row).join('');
   $('fwd-evidence').innerHTML = `<b>Reading it:</b> ${f.evidence} Go-live bar you set: profitable after ~2 weeks. Compare against the <i>control</i> (just buy the favorite) and the ± interval — a few dollars of luck either way is noise.`;
   $('fwd-note').textContent = `Forward-only: rules frozen at start (hash ${f.strategies_sha256}), only windows that opened after ${dayfmt(f.start_ts)} count, log is append-only + hash-chained (head ${f.chain_head||'—'}). ${f.coverage.missed? f.coverage.missed+' window(s) missed by the scheduler. ':''}${f.assumptions}`;
-  drawFwd(); renderLearner();
+  drawFwd(); renderLearner(); renderTA();
 }
 const pidShort = p => p ? `${p.model==='fav'?'favorite':'dist'} @${p.minute} · ${p.min_edge==null?'all':'≥'+Math.round(p.min_edge*100)+'¢'}` : '—';
 const pidText = p => p ? `${p.model==='fav'?'market favorite':'distance model'} @ minute ${p.minute}${p.min_edge==null?' · every window':' · edge ≥ '+Math.round(p.min_edge*100)+'¢'}` : '—';
@@ -171,6 +171,38 @@ function renderLearner(){
   $('learn-wf').innerHTML = w ? `<b>Backtest, walk-forward (reference only, not forward):</b> over ${w.days} days (${w.from} → ${w.to}) retuning each day on the prior ${w.lookback_days} days, this learner would have made <b>${smoney(w.net)}</b> on ${nf(w.trades)} trades (hit ${pct(w.hit,0)}). Same period, fixed rules: default ${smoney(w.same_period_baselines_net.dist5)}, min-10/3¢ ${smoney(w.same_period_baselines_net.dist10e3)}, favorite ${smoney(w.same_period_baselines_net.fav5)}.` : 'Walk-forward backtest appears after the first daily run.';
   $('learn-note').textContent = `Forward-only from ${L.start_ts?dayfmt(L.start_ts):'—'}. Parameters are re-picked once per ET day using only windows that had settled before the retune (min ${L.spec.min_trades} trades else fallback ${pidText(L.spec.fallback)}). Every trade is logged with the params used. *TUNE NET is in-sample hindsight. ${L.n_retunes} retune(s) so far.`;
 }
+const ciTxt = c => c ? `${cts(c[0]*100)}…${cts(c[1]*100)}` : '—';
+function renderTA(){
+  const f = S.fwd, T = f && f.ta, R = S.tabt;
+  if (T && T.strategies && T.strategies.length) {
+    $('ta-fwd').style.display='';
+    const cm = T.current_model;
+    $('ta-when').textContent = cm ? `models fit ${dayfmt(cm.chosen_ts)}` : 'waiting for first nightly fit';
+    $('ta-intro').textContent = `Forward paper bots chosen by the walk-forward research below (${T.research?('picked: '+(T.research.picked.join(', ')||'none')+' + the ensemble'):'research pending'}). Models are re-fit once per ET night on the prior ${cm&&cm.n_train?cm.n_train+' windows':'4 weeks'} that had already settled; every trade records the model date it used. Decision at minute 5, trade only if the model's probability beats the Kalshi ask by ≥3¢.`;
+    const info = id => { const sg = R && R.signals.find(x=>x.id===(id==='ta_ens'?'ensemble':id.replace(/^ta_/,''))); return sg; };
+    $('ta-cards').innerHTML = T.strategies.map(t => {
+      const st = f.strategies.find(s=>s.id===t.id), r = info(t.id), started = !!t.start_ts;
+      let model = '';
+      if (cm) {
+        if (t.kind==='ensemble') { const e = cm.ensemble||{}; model = e.abstain ? `<b style="color:var(--amber)">ABSTAINING today</b> — ${e.reason||''}` : `trading today (λ=${e.lam}; ${e.reason||''})${e.top_weights?' · strongest inputs: '+e.top_weights.slice(0,4).map(w=>w[0]+(w[1]>=0?'↑':'↓')).join(', '):''}`; }
+        else { const g = (cm.signals||{})[t.signal]; model = g ? `tonight's fit: signal shifts P by ${(g.b>=0?'+':'')}${g.b.toFixed(2)} logit (${g.active} of ${g.n} training windows had the signal)${g.b<=0?' — currently NOT pointing the right way, so it will rarely trade':''}` : 'no fit yet'; }
+      }
+      const bt = r ? `Backtest (walk-forward OOS): ${nf(r.full.trades)} trades, ${smoney(r.full.net)}, holdout ${smoney(r.holdout.net)}` : '';
+      return `<div class="tacard"><div class="hd"><span class="nm">${t.label}</span><span class="big ${st&&st.net<0?'down':'up'}">${st&&st.trades?smoney(st.net):(started?'$0.00':'—')}</span></div>
+        <div class="row"><span>trades <b>${st?nf(st.trades):'—'}</b></span><span>hit <b>${st&&st.trades?pct(st.hit,0):'—'}</b></span><span>since <b>${started?dayfmt(t.start_ts):'—'}</b></span></div>
+        <div class="why">${r?r.info:''}</div><div class="why">${model}</div><div class="why">${bt}</div></div>`; }).join('');
+  }
+  if (!R) return;
+  $('ta-bt').style.display='';
+  $('ta-bt-sub').textContent = `${R.oos_from} → ${R.oos_to} · ${nf(R.windows)} windows`;
+  const fv = R.fav5.full;
+  const row = r => `<tr class="${R.picked.includes(r.id)||r.id==='ensemble'?'pick':''}"><td>${r.title}${R.picked.includes(r.id)?' ★':''}</td><td>${nf(r.full.trades)}${r.full.trades?'<br><span class="mut sm">'+pct(r.full.hit,0)+' hit</span>':''}</td><td class="${r.full.net>=0?'up':'down'}">${r.full.trades?smoney(r.full.net):'—'}</td><td>${r.full.avg!=null?cts(r.full.avg*100)+'<br><span class="mut sm">'+ciTxt(r.full.ci95)+'</span>':'<span class="mut sm">never ≥3¢ edge</span>'}</td><td class="${r.holdout.net>=0?'up':'down'}">${r.holdout.trades?smoney(r.holdout.net)+'<br><span class="mut sm">'+r.holdout.trades+' tr</span>':'—'}</td><td>${r.full.trades?(r.beats_fav5?'yes':'no'):'—'}</td></tr>`;
+  $('tbl-ta').innerHTML = '<tr><th>SIGNAL</th><th>TRADES</th><th>NET</th><th>AVG<br>95% CI</th><th>LAST 21D</th><th>&gt;FAV</th></tr>' + R.signals.map(row).join('') +
+    `<tr class="ctl"><td>Control: market favorite</td><td>${nf(fv.trades)}<br><span class="mut sm">${pct(fv.hit,0)} hit</span></td><td class="${fv.net>=0?'up':'down'}">${smoney(fv.net)}</td><td>${cts(fv.avg*100)}<br><span class="mut sm">${ciTxt(fv.ci95)}</span></td><td>${smoney(R.fav5.holdout.net)}</td><td>—</td></tr>`;
+  $('ta-mt').innerHTML = `<b>Luck check:</b> ${R.multiple_testing} ${R.signals.some(x=>x.bonf_positive)?'Signals passing the Bonferroni bar: '+R.signals.filter(x=>x.bonf_positive).map(x=>x.title).join(', ')+'.':'<b>None pass the Bonferroni bar.</b>'} ★ = sent to the forward test (${R.pick_rule}). Ensemble abstained on ${R.ensemble_abstain_days} of ${R.oos_days} days.`;
+  $('ta-method').textContent = `${R.method} Holdout = the last ${R.holdout_days} days (from ${R.holdout_from}). Backtest only — the forward test above is what counts.`;
+  $('ta-info').innerHTML = R.signals.map(r=>`<p><b>${r.title}.</b> ${r.info}</p>`).join('');
+}
 function lineChart(cv, series, o={}){
   const {ctx,w,h}=setup(cv); const pl=o.pl||40, pr=6, pt=8, pb=18; let xs=[],ys=[]; series.forEach(s=>s.pts.forEach(p=>{xs.push(p[0]);ys.push(p[1]);}));
   if(!xs.length){ctx.fillStyle=C.muted;ctx.font=font(12);ctx.fillText(o.empty||'no data yet',12,24);return;}
@@ -185,7 +217,7 @@ function lineChart(cv, series, o={}){
   ctx.lineWidth=1;let ly=pt+7;ctx.textBaseline='middle';series.forEach(s=>{const lab=`${s.name} ${smoney(s.pts[s.pts.length-1][1],0)}`;ctx.font=font(9.5);const tw=ctx.measureText(lab).width;ctx.fillStyle=s.color;ctx.fillRect(w-pr-tw-17,ly-4,8,8);ctx.fillStyle=C.muted;ctx.textAlign='left';ctx.fillText(lab,w-pr-tw-6,ly);ly+=12;});
 }
 function drawFwd(){
-  const f=S.fwd; if(!f) return; const colors={dist5:C.teal,dist5e3:C.green,dist10e3:C.amber,dist12e3:C.purple,fav5:C.dim,learn:C.blue};
+  const f=S.fwd; if(!f) return; const colors={dist5:C.teal,dist5e3:C.green,dist10e3:C.amber,dist12e3:C.purple,fav5:C.dim,learn:C.blue}; const extra=['#ff9fd2','#f2e86d','#8ef0ff','#ffa37a']; f.strategies.filter(s=>!colors[s.id]).forEach((s,i)=>colors[s.id]=extra[i%extra.length]);
   lineChart($('c-fwd'), f.strategies.map(s=>({name:s.id,color:colors[s.id],w:s.id==='dist5'||s.id==='learn'?2.4:1.3,a:s.id==='fav5'?.8:1,pts:(f.curves[s.id]||[]).length?f.curves[s.id]:[[f.start_ts,0]]})),{empty:'first windows settle soon…'});
 }
 
@@ -274,7 +306,8 @@ async function loadFast(){ // every ~60s: small files
   renderForward(); renderResults(); renderLive();
 }
 async function loadSlow(){ // history + backtest change daily
-  const [b,p] = await Promise.allSettled([jget(DATA+'backtest/summary.json'), jget(DATA+'history/patterns.json')]);
+  const [b,p,tb] = await Promise.allSettled([jget(DATA+'backtest/summary.json'), jget(DATA+'history/patterns.json'), jget(DATA+'ta/backtest.json')]);
+  if (tb.status==='fulfilled'){ S.tabt=tb.value; renderTA(); }
   if (b.status==='fulfilled'){ S.bt=b.value; renderBacktest(); } if (p.status==='fulfilled'){ S.pat=p.value; renderPatterns(); }
 }
 $('links').innerHTML = `<a href="https://github.com/${REPO}" target="_blank" rel="noopener">source &amp; README</a><a href="${DATA}forward/summary.json" target="_blank" rel="noopener">forward summary JSON</a><a href="https://github.com/${REPO}/actions" target="_blank" rel="noopener">Actions runs</a>`;

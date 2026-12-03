@@ -73,3 +73,19 @@ footer{padding:10px 14px 24px;color:var(--dim);font-size:10.5px;text-align:cente
 .learn-params .fb{font-size:11px;color:var(--amber);font-weight:700;margin-left:6px;border:1px solid var(--amber);border-radius:3px;padding:1px 5px}
 .learn-stats{padding:6px 14px 8px;display:flex;gap:18px}
 .tbl tr.lrn td:first-child{color:var(--blue);font-weight:800}
+
+/* technical-analysis bots */
+.tacard{border-top:1px solid var(--line);padding:10px 14px}
+.tacard .hd{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.tacard .nm{font-weight:800;color:var(--text);font-size:13px}
+.tacard .big{font-size:20px;font-weight:800}
+.tacard .row{display:flex;gap:16px;margin-top:4px;font-size:11px;color:var(--muted)}
+.tacard .row b{color:var(--text)}
+.tacard .why{font-size:11px;color:var(--muted);margin-top:4px;line-height:1.35}
+.tainfo{padding:4px 14px 12px;font-size:11px;color:var(--muted)}
+.tainfo summary{cursor:pointer;color:var(--teal);font-weight:700;padding:6px 0}
+.tainfo p{margin:4px 0;line-height:1.35}.tainfo p b{color:var(--text)}
+.tbl tr.pick td:first-child{color:var(--teal);font-weight:800}
+.tbl tr.ta td:first-child{color:#ff9fd2}
+#tbl-ta{font-size:10.5px}#tbl-ta td,#tbl-ta th{padding:5px 3px}#tbl-ta td:first-child{max-width:84px;overflow-wrap:anywhere}#tbl-ta th{letter-spacing:0}
+.mut.sm{font-size:9px;white-space:nowrap}
