@@ -107,3 +107,4 @@ footer{padding:10px 14px 24px;color:var(--dim);font-size:10.5px;text-align:cente
 .ch.sub2{border-top:1px solid var(--line);font-size:11px}
 #tbl-rv{font-size:10.5px}#tbl-rv td,#tbl-rv th{padding:5px 3px}#tbl-rv td:first-child{max-width:90px;overflow-wrap:anywhere}
 #tbl-sw{font-size:10px}#tbl-sw td,#tbl-sw th{padding:5px 2px}#tbl-sw td:first-child{max-width:72px;overflow-wrap:anywhere}#tbl-sw th{letter-spacing:0;font-size:9px}
+#tbl-hr{font-size:10px}#tbl-hr td,#tbl-hr th{padding:5px 2px}#tbl-hr th{letter-spacing:0;font-size:9px}

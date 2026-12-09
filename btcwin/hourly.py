@@ -147,7 +147,7 @@ def ensure_start(out, sp, now):
         h = strat_hash(sp, s)
         if cur is None:
             cur = {"start_ts": int(sp["start_decision_ts"]), "created_ts": int(now), "hash": h,
-                   "code_sha": os.environ.get("GITHUB_SHA", "local"), "backfilled": int(now) > int(sp["start_decision_ts"]) - 0}
+                   "code_sha": os.environ.get("GITHUB_SHA", "local"), "backfilled": int(now) > int(sp["start_decision_ts"])}
             st["strategies"][s["id"]] = cur
             changed = True
             log("hourly strategy STARTED", s["id"], "first decision", time.strftime("%Y-%m-%d %H:%M UTC", time.gmtime(cur["start_ts"])))
@@ -228,6 +228,9 @@ def decide_event(sp, active, close_ts, raw_markets, spot, now):
             continue
         for c in chosen:
             r = res[c["ticker"]]
+            if r not in ("yes", "no"):
+                rows.append(dict(base, status="no_result", took=False, ticker=c["ticker"]))
+                continue
             t = trade_from_quotes(c, r, qs[c["ticker"]], d)
             rows.append(dict(base, status="ok", took=True, res=r, **t))
     return rows
@@ -308,7 +311,7 @@ def tick(out, now=None, max_events=6):
                         new += [{"ev": None, "c": c, "d": c - OFFSET, "s": s["id"], "status": "no_event", "took": False}
                                 for s in sp["strategies"] if s["id"] in active and c - OFFSET >= active[s["id"]]]
                     continue
-                if any((m.get("result") or "").lower() not in ("yes", "no") for m in ms):
+                if now - c < 24 * 3600 and any((m.get("result") or "").lower() not in ("yes", "no") for m in ms):
                     log("hourly: event", c, "not fully settled yet"); continue
                 spot = spot_before(c - OFFSET)
                 if spot is None:

@@ -261,6 +261,14 @@ Full findings: the **ADVERSARIAL REVIEW** card in the app (`docs/review.json`); 
 Run with `python -m btcwin.swing_research --btc <db> --eth <db> --btcd <db> --out research/swing_2026-12-09.json` (fetcher: public Kalshi and Coinbase data only).
 None was positive both before and during the 21-day holdout at both fill assumptions, so **no new forward strategies were added**. Results are in the app's BIGGER-PAYOFF card (`docs/swing.json`).
 
+## 4e. Hourly lead forward test (Dec 9, 2026) - `hr_no2040`, `hr_no2040_1pe`
+
+Pre-registered in `research/hourly_preregistration_2026-12-09.md` + `hourly_strategies.json` (commit e63e5a4), before the first decision at 06:30 ET.
+KXBTCD hourly markets, 30 min before close: buy 1 NO at the NO ask in strikes whose YES ask is 20-40c (`hr_no2040`: every such strike; `hr_no2040_1pe`: the one closest to 30c). Hold to Kalshi's official result; exact fees.
+The tick (`btcwin/hourly.py`, called at the end of `ghrun tick`, failures isolated) logs each settled hourly event once to `hourly/trades.jsonl` (append-only, hash-chained) by replaying 1-min candles truncated at the decision time, so a missed tick is backfilled with no look-ahead. `hourly/live.jsonl` stores a live-quote snapshot taken at the first tick after the decision (observational only). `hourly/summary.json` feeds the HOURLY LEAD card (payoff profile, event-clustered 95% CI, +1 min fill, backtest reference `docs/hourly_reference.json`).
+The idea was found in the same data after the 9 swing ideas failed, so its backtest is in-sample; only the forward rows are evidence. Wins ~+26c, losses ~-72c: small edge, not a big-swing strategy.
+Box robustness: `scripts/box/btc-window-watchdog.sh` (installed as `/home/box/bin/btc-window-watchdog.sh`) restarts cron and the dispatch poller if they are dead; cron runs it every minute and at @reboot, and `~/.profile`/`~/.bashrc` run it on any new shell. The box has no init system, so after a full box restart it comes back at the next shell/session start.
+
 ## 5. Limits, quirks & honesty
 
 * **15-minute BTC direction is close to a coin flip.** Across ~33,000 settled windows the up-rate is

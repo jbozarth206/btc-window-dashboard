@@ -1,0 +1,157 @@
+{
+ "pre": {
+  "hr_no2040": {
+   "logged_fill": {
+    "trades": 963,
+    "events": 757,
+    "net": 15.3068,
+    "mean": 0.01589,
+    "hit": 0.7497,
+    "be_hit": 0.7338,
+    "avg_win": 0.2615,
+    "avg_loss": 0.7199,
+    "se": 0.01639,
+    "ci95": [
+     -0.01623,
+     0.04802
+    ],
+    "max_dd": -17.1995,
+    "streak": 6
+   },
+   "plus1min_fill": {
+    "trades": 963,
+    "events": 757,
+    "net": 13.8347,
+    "mean": 0.01437,
+    "hit": 0.7497,
+    "be_hit": 0.7358,
+    "avg_win": 0.2545,
+    "avg_loss": 0.705,
+    "se": 0.0163,
+    "ci95": [
+     -0.01757,
+     0.04631
+    ],
+    "max_dd": -17.5178,
+    "streak": 6
+   }
+  },
+  "hr_no2040_1pe": {
+   "logged_fill": {
+    "trades": 757,
+    "events": 757,
+    "net": 15.4265,
+    "mean": 0.02038,
+    "hit": 0.7543,
+    "be_hit": 0.7339,
+    "avg_win": 0.2627,
+    "avg_loss": 0.7234,
+    "se": 0.01554,
+    "ci95": [
+     -0.01008,
+     0.05084
+    ],
+    "max_dd": -12.1619,
+    "streak": 4
+   },
+   "plus1min_fill": {
+    "trades": 757,
+    "events": 757,
+    "net": 14.9119,
+    "mean": 0.0197,
+    "hit": 0.7543,
+    "be_hit": 0.735,
+    "avg_win": 0.2562,
+    "avg_loss": 0.7064,
+    "se": 0.01539,
+    "ci95": [
+     -0.01046,
+     0.04985
+    ],
+    "max_dd": -12.5218,
+    "streak": 4
+   }
+  }
+ },
+ "hold": {
+  "hr_no2040": {
+   "logged_fill": {
+    "trades": 740,
+    "events": 451,
+    "net": 34.1659,
+    "mean": 0.04617,
+    "hit": 0.7757,
+    "be_hit": 0.7295,
+    "avg_win": 0.2686,
+    "avg_loss": 0.723,
+    "se": 0.02073,
+    "ci95": [
+     0.00554,
+     0.0868
+    ],
+    "max_dd": -11.5897,
+    "streak": 5
+   },
+   "plus1min_fill": {
+    "trades": 740,
+    "events": 451,
+    "net": 37.1742,
+    "mean": 0.05024,
+    "hit": 0.7757,
+    "be_hit": 0.7258,
+    "avg_win": 0.2634,
+    "avg_loss": 0.6869,
+    "se": 0.0202,
+    "ci95": [
+     0.01065,
+     0.08983
+    ],
+    "max_dd": -11.0264,
+    "streak": 5
+   }
+  },
+  "hr_no2040_1pe": {
+   "logged_fill": {
+    "trades": 451,
+    "events": 451,
+    "net": 13.1967,
+    "mean": 0.02926,
+    "hit": 0.7561,
+    "be_hit": 0.7268,
+    "avg_win": 0.2732,
+    "avg_loss": 0.7269,
+    "se": 0.02035,
+    "ci95": [
+     -0.01062,
+     0.06914
+    ],
+    "max_dd": -8.7557,
+    "streak": 5
+   },
+   "plus1min_fill": {
+    "trades": 451,
+    "events": 451,
+    "net": 15.9108,
+    "mean": 0.03528,
+    "hit": 0.7561,
+    "be_hit": 0.7211,
+    "avg_win": 0.2683,
+    "avg_loss": 0.6872,
+    "se": 0.01979,
+    "ci95": [
+     -0.00351,
+     0.07407
+    ],
+    "max_dd": -8.2882,
+    "streak": 5
+   }
+  }
+ },
+ "events": 1392,
+ "label": "BACKTEST reference - not forward evidence",
+ "generated": "2026-12-09 05:42 ET",
+ "periods": {
+  "pre": "2026-10-09 -> 2026-11-17",
+  "hold": "2026-11-18 -> 2026-12-08 (last 21 days)"
+ }
+}

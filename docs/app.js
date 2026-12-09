@@ -205,6 +205,35 @@ function renderReview(){
   $('tbl-rv').innerHTML = '<tr><th>RULE</th><th>TRADES</th><th>NET</th><th>1 MIN LATER</th><th>LAST 21D</th><th>PASS</th></tr>' + t.rows.map(r=>`<tr class="${r.candidate?'pick':'ctl'}"><td>${r.id}</td><td>${nf(r.trades)}</td><td class="${r.net>=0?'up':'down'}">${smoney(r.net)}</td><td class="${r.net1>=0?'up':'down'}">${smoney(r.net1)}</td><td class="${r.hold>=0?'up':'down'}">${smoney(r.hold)}</td><td>${r.candidate?(r.passes?'yes':'no'):'—'}</td></tr>`).join('');
   $('rv-note').textContent = t.note;
 }
+function renderHourly(){
+  const H = S.hourly, R = S.hrref; if (!H) return;
+  $('hourly').style.display='';
+  const start = Math.min(...H.strategies.map(s=>s.start_ts||1e12));
+  $('hr-when').textContent = `since ${dayfmt(start)}`;
+  $('hr-intro').innerHTML = `<b>Pre-registered forward test.</b> 30 min before each hourly Bitcoin market closes, buy 1 NO at the ask in every strike whose YES ask is 20–40¢ (second id: only the strike closest to 30¢). Hold to Kalshi's result, exact fees. Wins are small (≈+26¢), losses big (≈−72¢) and the backtest edge is only a few cents per trade, so this is <b>not</b> a big-swing strategy. Rule written and committed before the first decision (${dayfmt(start)}).`;
+  const c = v => v>=0?'up':'down';
+  $('hr-cards').innerHTML = H.strategies.map(s=>{
+    const p = s.profile, q = s.profile_1min;
+    const few = !p.events || p.events < 10;
+    const ci = p.ci95 && !few ? `${cts(p.ci95[0]*100)} … ${cts(p.ci95[1]*100)}` : (p.trades? 'too few events (<10)' : '—');
+    return `<div class="tacard"><div class="hd"><span class="nm">${s.label} <span class="mut sm">(${s.id})</span></span><span class="big ${c(p.net)}">${p.trades?smoney(p.net):'$0.00'}</span></div>
+      <div class="row"><span>trades <b>${nf(p.trades)}</b></span><span>events <b>${nf(s.events_logged)}</b></span><span>no-trade hours <b>${nf(s.events_no_trade)}</b></span></div>
+      ${p.trades?`<div class="row"><span>hit <b>${pct(p.hit,0)}</b> <span class="mut sm">need ${pct(p.be_hit,0)}</span></span><span>win <b class="up">+${(p.avg_win*100).toFixed(0)}¢</b></span><span>loss <b class="down">−${(p.avg_loss*100).toFixed(0)}¢</b></span></div>
+      <div class="row"><span>avg/trade <b class="${c(p.mean)}">${cts(p.mean*100)}</b></span><span>max drawdown <b class="down">${smoney(p.max_dd)}</b></span><span>worst streak <b>${p.streak}</b></span></div>
+      <div class="why">95% CI of avg/trade, errors clustered by hourly event: <b>${ci}</b>. At the +1 min fill: ${q.trades?smoney(q.net)+' on '+q.trades+' trades':'—'}.</div>
+      <div class="why">Last trades: ${s.recent.slice(-4).map(r=>`${(r.ticker||'').split('-T')[1]} NO@${(r.entry*100).toFixed(0)}¢ <b class="${c(r.net)}">${smoney(r.net)}</b>`).join(' · ')}</div>`:'<div class="why">No trade yet — waiting for the first decision (30 min before an hourly close).</div>'}
+    </div>`; }).join('');
+  if (R) {
+    const rows = [];
+    for (const [per, lab] of [['pre','Oct 9–Nov 17'],['hold','last 21 d']]) for (const id of ['hr_no2040','hr_no2040_1pe']) {
+      const a = R[per][id].logged_fill, b = R[per][id].plus1min_fill;
+      rows.push(`<tr><td>${id.replace('hr_no2040','NO 20–40').replace('_1pe',' · 1/event')}<br><span class="mut sm">${lab}</span></td><td>${nf(a.trades)}<br><span class="mut sm">${nf(a.events)} ev</span></td><td>${pct(a.hit,0)}<br><span class="mut sm">need ${pct(a.be_hit,0)}</span></td><td>+${(a.avg_win*100).toFixed(0)}¢<br><span class="mut sm">−${(a.avg_loss*100).toFixed(0)}¢</span></td><td class="${c(a.net)}">${smoney(a.net)}<br><span class="mut sm ${c(b.net)}">${smoney(b.net)}</span></td><td>${ciTxt(a.ci95)}<br><span class="mut sm">dd ${smoney(a.max_dd,0)} · streak ${a.streak}</span></td></tr>`);
+    }
+    $('tbl-hr').innerHTML = '<tr><th>RULE / PERIOD</th><th>TRADES</th><th>HIT</th><th>WIN<br>LOSS</th><th>NET<br>+1 MIN</th><th>CI/TRADE<br>(clustered)</th></tr>' + rows.join('');
+  }
+  const lv = H.live_captures ? `Live-quote snapshots: ${H.live_captures} (median ${H.live_median_lag_s}s after the decision)${H.strategies[0].live_n?`; live NO ask vs candle replay averaged ${H.strategies[0].live_vs_candle_no_ask_gap_c>=0?'+':''}${H.strategies[0].live_vs_candle_no_ask_gap_c}¢ over ${H.strategies[0].live_n} trades.`:'.'} ` : '';
+  $('hr-note').textContent = `${lv}BACKTEST rows come from Kalshi candles Oct 9–Dec 8, 2026 using this exact rule. The idea was found in that same data after 9 pre-registered ideas failed, so the backtest is in-sample for it; only the forward numbers above are evidence. Events have several correlated strikes, hence event-clustered CIs. Expect roughly 3–4 weeks before the CI can separate a ~2¢ edge from zero. Quotes are 1-minute candle closes, not a live order book.`;
+}
 function renderSwing(){
   const R = S.swing; if (!R) return;
   $('swing').style.display='';
@@ -348,6 +377,7 @@ async function loadFast(){ // every ~60s: small files
     const [f2,c2,r2] = await Promise.allSettled([g('forward/summary.json'), g('live/current.json'), g('history/recent.json')]);
     if (tsOf(f2) > tsOf(f)) f = f2; if (tsOf(c2) > tsOf(c)) c = c2; if (r2.status==='fulfilled' && (r.status!=='fulfilled' || (r2.value.generated_ts||0) > (r.value.generated_ts||0))) r = r2;
   }
+  try { S.hourly = await jget(DATA+'hourly/summary.json'); renderHourly(); } catch(e) { console.warn('hourly summary:', String(e)); }
   [f,c,r].forEach(x=>{ if(x.status==='rejected') console.warn('data fetch failed:', String(x.reason)); });
   if (f.status==='fulfilled') S.fwd=f.value; if (c.status==='fulfilled') S.cur=c.value; if (r.status==='fulfilled') S.recent=r.value;
   const gen = Math.max(S.fwd?S.fwd.generated_ts:0, S.cur?S.cur.snapshot_ts:0);
@@ -358,6 +388,7 @@ async function loadSlow(){ // history + backtest change daily
   const [b,p,tb,rv] = await Promise.allSettled([jget(DATA+'backtest/summary.json'), jget(DATA+'history/patterns.json'), jget(DATA+'ta/backtest.json'), jget('review.json')]);
   if (rv.status==='fulfilled'){ S.review=rv.value; renderReview(); }
   try { S.swing = await jget('swing.json'); renderSwing(); } catch(e) {}
+  try { S.hrref = await jget('hourly_reference.json'); renderHourly(); } catch(e) {}
   if (tb.status==='fulfilled'){ S.tabt=tb.value; renderTA(); }
   if (b.status==='fulfilled'){ S.bt=b.value; renderBacktest(); } if (p.status==='fulfilled'){ S.pat=p.value; renderPatterns(); }
 }

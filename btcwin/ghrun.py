@@ -18,7 +18,7 @@ import time
 from datetime import datetime
 from pathlib import Path
 
-from . import config, feeds, kalshi, learner, model, ta_forward
+from . import config, feeds, hourly, kalshi, learner, model, ta_forward
 
 ROOT = Path(__file__).resolve().parent.parent
 GOAL_DAYS = int(os.environ.get("FORWARD_DAYS", "14"))
@@ -634,6 +634,7 @@ def main():
         summary = build_summary(out, start, strategies, rows)
         snapshot(out, strategies)
         update_recent(out, rows)
+        hourly.tick(out)            # KXBTCD hourly lead (own start/log/summary; isolated - never raises)
         meta = jload(out / "meta.json", {})
         meta.update(last_tick_ts=int(time.time()), run_id=os.environ.get("GITHUB_RUN_ID"))
         jdump(out / "meta.json", meta)
