@@ -1,0 +1,26 @@
+{
+ "note": "PRE-REGISTERED 2026-12-09, committed before start_decision_ts. Paper only. Do not edit; new ideas get new ids.",
+ "series": "KXBTCD",
+ "decision_offset_min": 30,
+ "side": "NO",
+ "qty": 1,
+ "yes_ask_cents": [
+  20,
+  40
+ ],
+ "rule": "At close-30min of each hourly KXBTCD event, a strike is a candidate if its YES ask (1-min candle ending at the decision time, carried forward <=4 min) is 20-40 cents. Buy 1 NO at the NO ask (1 - YES bid), hold to Kalshi's official result. Exact Kalshi fee 0.07*p*(1-p) rounded up to the centicent on the NO price.",
+ "second_fill": "NO ask one minute after the decision time",
+ "start_decision_ts": 1796815800,
+ "strategies": [
+  {
+   "id": "hr_no2040",
+   "label": "Hourly NO 20-40c, every candidate strike",
+   "select": "all candidate strikes (several per event)"
+  },
+  {
+   "id": "hr_no2040_1pe",
+   "label": "Hourly NO 20-40c, 1 per event",
+   "select": "one candidate per event: YES ask closest to 30c (tie -> lower strike)"
+  }
+ ]
+}
