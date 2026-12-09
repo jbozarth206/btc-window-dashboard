@@ -274,6 +274,7 @@ def live_capture(out, sp, active, now):
             nm = _k().normalize(m)
             if nm["yes_bid"] is not None and nm["yes_ask"] is not None and 0.10 <= nm["yes_ask"] <= 0.50:
                 q[m["ticker"]] = [round(nm["yes_bid"] * 100), round(nm["yes_ask"] * 100)]
+        p.parent.mkdir(parents=True, exist_ok=True)
         with open(p, "a") as f:
             f.write(json.dumps({"c": c, "d": d, "cap": int(now), "lag": int(now - d), "q": q}, separators=(",", ":")) + "\n")
         log("hourly live capture", c, "lag", int(now - d), "s;", len(q), "quotes")
@@ -328,6 +329,7 @@ def tick(out, now=None, max_events=6):
                 log("hourly: event", c, "deferred:", e)
         if new:
             new = chain(rows, new)
+            tp.parent.mkdir(parents=True, exist_ok=True)
             with open(tp, "a") as f:
                 for r in new:
                     f.write(json.dumps(r, separators=(",", ":"), sort_keys=True) + "\n")
