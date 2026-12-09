@@ -1,0 +1,221 @@
+{
+ "date_label": "Dec 8, 2026 · 9 PM ET",
+ "verdict": "The bookkeeping is honest: no lookahead, no wrong results, an intact log and fair fills for 1 contract. The trading isn't working: all 8 strategies are at or below zero after 6 days, and none is distinguishable from luck. The three improvement ideas I declared in advance all failed a 72-day out-of-sample test, so no new strategies were added. Fixes went into reliability and honesty, not new bets.",
+ "findings": [
+  {
+   "severity": "high",
+   "title": "The recorder only ran every 6-13 hours from Dec 3 evening to Dec 8 evening",
+   "evidence": "The box poller stopped on Dec 3 at 9:24 PM ET when the box was paused, then replaced (restarted Dec 7 7:32 PM ET without it). After that only GitHub's own schedule ran, 14 times in 5 days with gaps up to 13 h. Trades were logged a median 3.7 h (max 13.6 h) after their windows settled, and the nightly fits ran as late as 11:30 AM ET.",
+   "impact": "$0. Results are back-filled, and every decision only uses data up to its decision minute, so it doesn't matter when it was logged. The app and the nightly models lagged, though.",
+   "fix": "Restarted the poller. Added a RECORDER HEALTH watchdog at the top of the app (data age, runs and gaps in the last 24 h, coverage, nightly job) that turns red when data is over 45 min old."
+  },
+  {
+   "severity": "high",
+   "title": "Nothing here beats chance yet, and every strategy is negative",
+   "evidence": "After 641 windows: default dist5 is -$17.06 (avg -2.7¢, 95% CI -6.1 to +0.8¢) vs the control fav5 at -$20.32. No strategy has a 95% interval above zero, let alone a Bonferroni one for 8 strategies. A real +2¢ edge would need about 1,900 trades to show up.",
+   "impact": "Read every P&L figure as noise around a small loss. Nothing is ready for real money.",
+   "fix": null
+  },
+  {
+   "severity": "medium",
+   "title": "'learn' (self-learning) looks like it is fitting noise",
+   "evidence": "Forward: 64 trades, -$6.26, 61% hit vs the 70% it needs to break even. It changed settings 3 times in 6 days, and since Dec 7 it has just copied dist5e3 (97 of 97 decisions identical). Over 72 days of out-of-sample backfill the same rule made +$1.25 at the logged fill, but -$7.52 if filled a minute later, and -$0.67 in the last 21 days.",
+   "impact": "Its results are real, but they say nothing good about it. Its own walk-forward card is optimistic.",
+   "fix": "Tested an abstain-capable version (learn_guard). It failed the out-of-sample test, so it was NOT added."
+  },
+  {
+   "severity": "medium",
+   "title": "The TA pick (ATR breakout) is just 'buy the heavy favorite', and the ensemble never trades",
+   "evidence": "All 19 ATR trades matched fav5 exactly on those windows, buying at 83-93¢. That's an 84% hit rate where 91% is needed to break even, so it's -$1.36. One loss costs about $0.92 and one win pays about $0.08. It was picked out of 21 signals, which favors lucky survivors. The TA ensemble abstained on all 7 nights (0 trades).",
+   "impact": "Don't read anything into the ATR result. The Dec 2 TA backtest numbers are selection-biased.",
+   "fix": null
+  },
+  {
+   "severity": "medium",
+   "title": "A data hiccup could have silently dropped trades (latent bug, never happened)",
+   "evidence": "If the Kalshi or Coinbase fetch failed during a tick, the window was logged forever as no_quote/no_data, with no trade. I checked all 246 no_quote rows: every one is a window where the price was already beyond 99¢, so a 3¢ edge was impossible anyway.",
+   "impact": "$0 so far.",
+   "fix": "Such windows are now deferred (nothing logged) and retried for up to 48 h. Covered by tests."
+  },
+  {
+   "severity": "low",
+   "title": "Fills at the 1-minute candle close are roughly fair for 1 contract",
+   "evidence": "The spread was 1¢ at every decision minute, and about 200k contracts traded per minute. One minute later the ask was higher 51% of the time and lower 47%. Re-pricing every trade at the next minute's ask gives: dist5 -$14.06 (logged -$17.06), fav5 -$17.92, dist5e3 -$1.83 (logged -$1.40), dist12e3 -$3.76 (logged -$2.79), ATR -$1.65 (its ask moved against it 13 of 19 times). Minute-12 trading is the most sensitive: -$10 becomes -$23 over the backfill.",
+   "impact": "About ±$3 on the big strategies, and worse for momentum-style or minute-12 entries.",
+   "fix": "Added a REALITY CHECK table that re-prices every trade, kept in a separate file. Logged rows are never edited."
+  },
+  {
+   "severity": "low",
+   "title": "Our fee is slightly too high for direct Kalshi accounts",
+   "evidence": "KXBTC15M is fee_type quadratic, multiplier 1, with no maker fee (Kalshi series API; fee schedule effective Jul 7 2026). We round 0.07·p·(1-p) up to the whole cent, which matches Kalshi's 1-contract table and FCM accounts. Direct members are rounded to 1/100¢. With exact fees, dist5 is -$14.21 instead of -$17.06 and fav5 -$17.47 instead of -$20.32.",
+   "impact": "Conservative by about $0.004 per trade, which doesn't change any conclusion.",
+   "fix": "Shown as 'exact fee' in the reality check."
+  },
+  {
+   "severity": "low",
+   "title": "'8 windows missed' was Kalshi's Thursday maintenance, not a gap",
+   "evidence": "Dec 3, 3:00-4:45 AM ET: Kalshi listed no markets. Every window Kalshi listed is logged (641 of 641).",
+   "impact": "$0.",
+   "fix": "Coverage now counts windows Kalshi actually listed, so only real misses get flagged."
+  },
+  {
+   "severity": "info",
+   "title": "Log integrity checks out",
+   "evidence": "The hash chain is intact over all rows, with 0 duplicates. All 641 results, strikes and final values match Kalshi's official market records, and final ≥ strike ⇔ YES holds for all 641.",
+   "impact": "None.",
+   "fix": null
+  },
+  {
+   "severity": "info",
+   "title": "No lookahead found",
+   "evidence": "An independent re-implementation, cut off at the decision minute, reproduced all 2,351 frozen decisions exactly (side, price, probability). Every learn/TA trade used settings fitted before its window opened (0 violations), and every fit used only windows closed at least 4 min earlier.",
+   "impact": "None.",
+   "fix": null
+  },
+  {
+   "severity": "info",
+   "title": "Coinbase is a good but imperfect stand-in for Kalshi's index",
+   "evidence": "It would have called a different side than Kalshi in 19 of 641 windows (3.0%). Those were close calls, with a median move of $9. Coinbase is only an input to the models; results always use Kalshi's official settlement.",
+   "impact": "None on logged P&L.",
+   "fix": null
+  },
+  {
+   "severity": "low",
+   "title": "Smaller code issues",
+   "evidence": "The TA day loop would drift by an hour on DST days (next March). Actions are pinned by tag, not commit. There are no secrets in the repo or its history, and the workflow token can only write repo contents (the default is read).",
+   "impact": "$0.",
+   "fix": "Fixed the DST stepping. Pinning actions is optional."
+  }
+ ],
+ "research": {
+  "rows": [
+   {
+    "id": "fav5",
+    "candidate": false,
+    "passes": false,
+    "trades": 6822,
+    "net": -153.76,
+    "net1": -162.13,
+    "hold": -74.45,
+    "avg": -0.0225,
+    "ci95": [
+     -0.0329,
+     -0.0121
+    ]
+   },
+   {
+    "id": "dist5",
+    "candidate": false,
+    "passes": false,
+    "trades": 6822,
+    "net": -163.48,
+    "net1": -170.25,
+    "hold": -69.85,
+    "avg": -0.024,
+    "ci95": [
+     -0.0344,
+     -0.0136
+    ]
+   },
+   {
+    "id": "dist5e3",
+    "candidate": false,
+    "passes": false,
+    "trades": 1295,
+    "net": -24.42,
+    "net1": -26.45,
+    "hold": -0.31,
+    "avg": -0.0189,
+    "ci95": [
+     -0.0423,
+     0.0046
+    ]
+   },
+   {
+    "id": "dist10e3",
+    "candidate": false,
+    "passes": false,
+    "trades": 689,
+    "net": -16.14,
+    "net1": -12.61,
+    "hold": 3.27,
+    "avg": -0.0234,
+    "ci95": [
+     -0.0566,
+     0.0098
+    ]
+   },
+   {
+    "id": "dist12e3",
+    "candidate": false,
+    "passes": false,
+    "trades": 542,
+    "net": -10.1,
+    "net1": -22.57,
+    "hold": -1.42,
+    "avg": -0.0186,
+    "ci95": [
+     -0.0578,
+     0.0205
+    ]
+   },
+   {
+    "id": "learn",
+    "candidate": false,
+    "passes": false,
+    "trades": 1295,
+    "net": 1.25,
+    "net1": -7.52,
+    "hold": -0.67,
+    "avg": 0.001,
+    "ci95": [
+     -0.0216,
+     0.0235
+    ]
+   },
+   {
+    "id": "learn_guard",
+    "candidate": true,
+    "passes": false,
+    "trades": 204,
+    "net": -1.96,
+    "net1": -3.91,
+    "hold": -2.58,
+    "avg": -0.0096,
+    "ci95": [
+     -0.0676,
+     0.0484
+    ]
+   },
+   {
+    "id": "cal5",
+    "candidate": true,
+    "passes": false,
+    "trades": 70,
+    "net": -5.93,
+    "net1": -6.75,
+    "hold": 0.0,
+    "avg": -0.0847,
+    "ci95": [
+     -0.1916,
+     0.0222
+    ]
+   },
+   {
+    "id": "dist5e3_vol",
+    "candidate": true,
+    "passes": false,
+    "trades": 234,
+    "net": -3.49,
+    "net1": -4.17,
+    "hold": -0.36,
+    "avg": -0.0149,
+    "ci95": [
+     -0.0698,
+     0.04
+    ]
+   }
+  ],
+  "note": "Walk-forward over 72 out-of-sample days (2026-09-28 to 2026-12-08, 9390 windows). Each day is traded with choices made from earlier windows only. The pass rule, set in advance, needs a positive net in both the discovery period and the last 21 days (from 2026-11-18), at both the logged fill and a fill 1 minute later. learn_guard: learn plus an abstain rule (it traded on 21 of 72 days). cal5: market price plus distance-model calibration (it abstained on 59 of 72 days). dist5e3_vol: dist5e3 only in volatility regimes that had been profitable. All three failed. Gray rows are the existing rules on the same days."
+ }
+}

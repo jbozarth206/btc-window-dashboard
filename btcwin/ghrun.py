@@ -15,6 +15,7 @@ import math
 import os
 import sys
 import time
+from datetime import datetime
 from pathlib import Path
 
 from . import config, feeds, kalshi, learner, model, ta_forward
@@ -137,14 +138,20 @@ def settled_since(start_ts, max_pages=40):
     return sorted(found.values(), key=lambda m: m["open_ts"])
 
 
-def coverage_counts(start_ts, now, logged):
+def coverage_counts(start_ts, now, logged, listed=None):
     """How many 15-min windows have already closed since start_ts, vs how many we logged.
 
-    Wall-clock: a window that opens at start_ts settles at start_ts+900, so at time `now`
-    the settled count is max(0, (now-start_ts)//900). Independent of the log, so gaps show up.
+    windows_elapsed is wall-clock (now-start_ts)//900. Kalshi lists no market during its weekly maintenance
+    (Thursdays ~3-5 AM ET), so wall-clock over-counts; when `listed` (settled windows Kalshi actually listed,
+    from settled_since) is given, `missed` = listed windows we have not logged - the real gap.
     """
     elapsed = max(0, int((now - start_ts) // 900))
-    return {"windows_logged": int(logged), "windows_elapsed": elapsed, "missed": max(0, elapsed - int(logged))}
+    out = {"windows_logged": int(logged), "windows_elapsed": elapsed}
+    if listed is None:
+        out["missed"] = max(0, elapsed - int(logged))
+    else:
+        out.update(listed_settled=int(listed), missed=max(0, int(listed) - int(logged)), not_listed=max(0, elapsed - int(listed)))
+    return out
 
 
 def forward_tick(out):
@@ -191,12 +198,30 @@ def forward_tick(out):
     for r in rows:
         cum[r["s"]] = r["cum"]
         last_h = r["h"]
-    todo = [m for m in settled_since(start["start_ts"]) if m["ticker"] not in done]
+    listed = settled_since(start["start_ts"])
+    todo = [m for m in listed if m["ticker"] not in done]
     log(f"{len(rows)} rows logged, {len(todo)} newly settled windows to log")
     new_rows = []
+    deferred = []
+    kb_by_ticker = {}
     for m in todo:
-        cm = coinbase_map(m["open_ts"] - 125 * 60, m["close_ts"])
+        # review fix (Dec 8): a failed/empty fetch used to be logged permanently as no_quote/no_spot_data.
+        # Now the whole window is deferred (nothing logged) and retried next tick, for up to 48h.
+        recent_enough = now - m["close_ts"] < ta_forward.DEFER_MAX_S
+        try:
+            cm = coinbase_map(m["open_ts"] - 125 * 60, m["close_ts"])
+        except Exception as e:
+            if recent_enough:
+                deferred.append(m["ticker"]); log("defer", m["ticker"], "coinbase:", e); continue
+            cm = {}
         kb = kalshi_map(m["ticker"], m["open_ts"], m["close_ts"])
+        if recent_enough and (not kb or not cm):
+            deferred.append(m["ticker"]); log("defer", m["ticker"], "empty", "kalshi candles" if not kb else "coinbase candles"); continue
+        try:
+            ta_rows = ta_forward.rows_for_window(out, tsp, tactive, m, kb, log)
+        except ta_forward.Defer as e:
+            deferred.append(m["ticker"]); log("defer", e); continue
+        kb_by_ticker[m["ticker"]] = kb
         for st in strategies:
             d = decide(st, m["open_ts"], cm, kb)
             row = {"t": m["ticker"], "o": m["open_ts"], "s": st["id"], "m": st["model"], "min": st["minute"], "res": m["result"],
@@ -233,7 +258,7 @@ def forward_tick(out):
                 row["h"] = hashlib.sha256((last_h + json.dumps(row, sort_keys=True)).encode()).hexdigest()[:16]
                 last_h = row["h"]
                 new_rows.append(row)
-        for row in ta_forward.rows_for_window(out, tsp, tactive, m, kb, log):
+        for row in ta_rows:
             sid = row["s"]
             if row.get("took"):
                 cum[sid] = round(cum.get(sid, 0.0) + row["net"], 4)
@@ -248,7 +273,62 @@ def forward_tick(out):
             for r in new_rows:
                 f.write(json.dumps(r, separators=(",", ":"), sort_keys=True) + "\n")
         rows += new_rows
+    update_realism(out, rows, kb_by_ticker)
+    TICK_INFO.update(listed=len(listed), deferred=deferred)
     return start, strategies, rows
+
+
+# --------------------------------------------------------------------------- reality-check view (review, Dec 8)
+# A SEPARATE append-only file. It never edits trades.jsonl; it re-prices each logged trade two ways:
+#   e1/n1  : filled at the side's ask one minute AFTER the decision minute (slow order), same fee rule
+#   ncc    : the logged fill, but Kalshi's exact fee (0.07*p*(1-p) rounded UP to the centicent, as for direct members)
+
+TICK_INFO = {}
+
+
+def fee_centicent(p):
+    return math.ceil(round(0.07 * p * (1 - p) * 10000, 6)) / 10000 if 0 < p < 1 else 0.0
+
+
+def realism_row(r, kb):
+    t = r["o"] + 60 * r["min"]
+    q = kb.get(t + 60) or {}
+    e1 = None
+    if q.get("yes_ask") is not None and q.get("yes_bid") is not None:
+        e1 = q["yes_ask"] if r["side"] == "YES" else round(1 - q["yes_bid"], 4)
+        e1 = min(max(e1, 0.01), 0.99)
+    out = {"t": r["t"], "s": r["s"], "e1": e1, "ncc": round(r["gross"] - fee_centicent(r["entry"]), 4)}
+    if e1 is not None:
+        out["n1"] = round(((1 - e1) if r["win"] else -e1) - model.fee(e1), 4)
+    return out
+
+
+def update_realism(out, rows, kb_by_ticker, max_fetch=40):
+    p = Path(out) / "forward" / "realism.jsonl"
+    have = set()
+    if p.exists():
+        for line in p.read_text().splitlines():
+            if line.strip():
+                x = json.loads(line)
+                have.add((x["t"], x["s"]))
+    todo = [r for r in rows if r.get("took") and (r["t"], r["s"]) not in have]
+    add, fetched = [], 0
+    for r in todo:
+        kb = kb_by_ticker.get(r["t"])
+        if kb is None:
+            if fetched >= max_fetch:
+                continue
+            kb = kalshi_map(r["t"], r["o"], r["o"] + 900)
+            fetched += 1
+            if not kb:
+                continue
+            kb_by_ticker[r["t"]] = kb
+        add.append(realism_row(r, kb))
+    if add:
+        with open(p, "a") as f:
+            for x in add:
+                f.write(json.dumps(x, separators=(",", ":"), sort_keys=True) + "\n")
+    return len(add)
 
 
 def build_summary(out, start, strategies, rows):
@@ -300,7 +380,24 @@ def build_summary(out, start, strategies, rows):
         })
         curves[st["id"]] = pts[-700:]
     logged = len({r["t"] for r in rows})
-    cov = coverage_counts(start["start_ts"], now, logged)
+    cov = coverage_counts(start["start_ts"], now, logged, TICK_INFO.get("listed"))
+    if TICK_INFO.get("deferred"):
+        cov["deferred"] = len(TICK_INFO["deferred"])
+    # reality-check view (separate file; trades.jsonl untouched)
+    real = {}
+    rp = Path(out) / "forward" / "realism.jsonl"
+    if rp.exists():
+        for line in rp.read_text().splitlines():
+            if line.strip():
+                x = json.loads(line)
+                real[(x["t"], x["s"])] = x
+    for x in res:
+        taken = [r for r in by[x["id"]] if r.get("took")]
+        rr = [(r, real.get((r["t"], r["s"]))) for r in taken]
+        n1 = [(r, q) for r, q in rr if q and q.get("n1") is not None]
+        x["reality"] = {"n": len(n1), "net_logged_same": round(sum(r["net"] for r, _ in n1), 2),
+                        "net_fill_1min_later": round(sum(q["n1"] for _, q in n1), 2),
+                        "net_exact_fee": round(sum(q["ncc"] for r, q in rr if q), 2), "n_fee": sum(1 for _, q in rr if q)}
     recent = [r for r in rows if r["s"] == "dist5"][-40:]
     recent = [{k: r.get(k) for k in ("t", "o", "res", "strike", "final", "status", "took", "side", "entry", "fee", "p", "pm", "edge", "win", "net", "cum")} for r in recent]
     d = next((x for x in res if x["id"] == "dist5"), None)
@@ -327,6 +424,7 @@ def build_summary(out, start, strategies, rows):
         }
     ta_block = ta_forward.summary_block(out, tsp, {k: v["start_ts"] for k, v in tst.items()}) if tsp else None
     summary = {
+        "health": health_block(out, now, cov, rows),
         "ta": ta_block,
         "learner": learner_block,
         "generated_ts": int(now), "start_ts": start["start_ts"], "goal_end_ts": start["start_ts"] + GOAL_DAYS * 86400,
@@ -334,10 +432,49 @@ def build_summary(out, start, strategies, rows):
         "strategies_sha256": start["strategies_sha256"], "code_sha": start["code_sha"], "chain_head": rows[-1]["h"] if rows else None,
         "coverage": cov,
         "paper_only": True, "evidence": evidence, "strategies": res, "curves": curves, "recent": recent,
-        "assumptions": "1 contract/trade at the Kalshi 1-min candle close ask at the decision minute (not a tick-level fill), taker fee ~ceil(7%*p*(1-p)), Coinbase 1-min price proxy for the settlement index, no slippage.",
+        "assumptions": "1 contract/trade at the Kalshi 1-min candle close ask at the decision minute (not a tick-level fill), taker fee 7%*p*(1-p) rounded up to the cent (Kalshi's 1-contract table; direct members are rounded to the centicent - see reality check), Coinbase 1-min price proxy for the model inputs only (results always use Kalshi's official settlement), no slippage. Rows are logged after settlement from candles truncated at the decision minute.",
     }
     jdump(Path(out) / "forward" / "summary.json", summary)
     return summary
+
+
+# --------------------------------------------------------------------------- health / watchdog (review, Dec 8)
+
+def health_block(out, now, cov, rows):
+    """Operational health for the app's watchdog. Data age itself is judged by the phone (this file can be stale)."""
+    meta = jload(Path(out) / "meta.json", {})
+    runs = [r for r in meta.get("runs", []) if r.get("ts")]
+    day = [r for r in runs if now - r["ts"] <= 86400]
+    ts = sorted(r["ts"] for r in day)
+    gaps = [b - a for a, b in zip(ts, ts[1:])]
+    last_by = {}
+    for r in runs:
+        last_by[r.get("ev") or "?"] = max(last_by.get(r.get("ev") or "?", 0), r["ts"])
+    closes = [r["o"] + 900 for r in rows]
+    lag_latest = (now - max(closes)) / 60 if closes else None
+    recent_rows = [r for r in rows if now - r.get("logged", 0) <= 86400 and r.get("logged")]
+    lags = sorted((r["logged"] - r["o"] - 900) / 60 for r in recent_rows)
+    lsp = jload(Path(out) / "learn" / "params.json", {"history": []})["history"]
+    tam = jload(Path(out) / "ta" / "models.json", {"history": []})["history"]
+    today = learner.et_date(now)
+    h = {"generated_ts": int(now), "runs_24h": len(day), "runs_24h_by_event": {e: sum(1 for r in day if r.get("ev") == e) for e in {r.get("ev") for r in day}},
+         "max_gap_24h_min": round(max(gaps) / 60) if gaps else None, "last_schedule_ts": last_by.get("schedule"),
+         "last_dispatch_ts": last_by.get("workflow_dispatch"), "latest_window_close_age_min": round(lag_latest) if lag_latest is not None else None,
+         "median_log_lag_24h_min": round(lags[len(lags) // 2]) if lags else None, "coverage": cov,
+         "daily_ran_today": learner.et_date(meta.get("last_daily_ts", 0)) == today, "last_daily_ts": meta.get("last_daily_ts"),
+         "last_daily_secs": meta.get("last_daily_secs"), "learn_retuned_today": bool(lsp and lsp[-1]["date"] == today),
+         "ta_fitted_today": bool(tam and tam[-1]["date"] == today)}
+    issues = []
+    if cov.get("missed"):
+        issues.append(("bad", f"{cov['missed']} settled window(s) not logged yet" + (f" ({cov['deferred']} waiting on a data retry)" if cov.get("deferred") else "")))
+    if h["max_gap_24h_min"] and h["max_gap_24h_min"] > 120:
+        issues.append(("warn", f"longest gap between recorder runs in the last 24h: {h['max_gap_24h_min'] // 60}h{h['max_gap_24h_min'] % 60:02d}m (results are back-filled, but the app lags)"))
+    hour_et = int(datetime.fromtimestamp(now, learner.ET).strftime("%H"))
+    if not h["daily_ran_today"] and hour_et >= 3:
+        issues.append(("warn", "nightly job (history, learner retune, TA fit) has not run yet today"))
+    h["status"] = "bad" if any(i[0] == "bad" for i in issues) else ("warn" if issues else "ok")
+    h["issues"] = [i[1] for i in issues]
+    return h
 
 
 # --------------------------------------------------------------------------- current window snapshot + recent results
@@ -488,6 +625,11 @@ def main():
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
     if a.mode == "tick":
+        meta = jload(out / "meta.json", {})
+        runs = meta.get("runs", [])
+        runs.append({"ts": int(time.time()), "ev": os.environ.get("GITHUB_EVENT_NAME", "local"), "id": os.environ.get("GITHUB_RUN_ID")})
+        meta["runs"] = runs[-300:]
+        jdump(out / "meta.json", meta)
         start, strategies, rows = forward_tick(out)
         summary = build_summary(out, start, strategies, rows)
         snapshot(out, strategies)

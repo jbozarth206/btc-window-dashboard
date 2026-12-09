@@ -24,6 +24,12 @@
 </header>
 
 <main>
+<!-- ============ HEALTH / WATCHDOG ============ -->
+<section class="card health" id="health">
+  <div class="ch"><span>RECORDER HEALTH</span><span class="right"><b id="hl-status" class="hl-chip">—</b></span></div>
+  <div id="hl-body" class="hl-body">waiting for data…</div>
+</section>
+
 <!-- ============ FORWARD TEST (hero) ============ -->
 <section class="card hero" id="fwd">
   <div class="ch"><span>FORWARD PAPER TEST</span><span class="right" id="fwd-days">—</span></div>
@@ -42,6 +48,7 @@
   <div class="bar"><div id="fwd-bar"></div></div>
   <div class="cv chartbox"><canvas id="c-fwd"></canvas></div>
   <div class="tblwrap"><table class="tbl" id="tbl-fwd"></table></div>
+  <div class="real" id="fwd-real"></div>
   <div class="evid" id="fwd-evidence"></div>
   <div class="note" id="fwd-note"></div>
 </section>
@@ -77,6 +84,16 @@
   <div class="evid" id="ta-mt"></div>
   <div class="note" id="ta-method"></div>
   <details class="tainfo"><summary>What each indicator means</summary><div id="ta-info"></div></details>
+</section>
+
+<!-- ============ REVIEW FINDINGS ============ -->
+<section class="card" id="review" style="display:none">
+  <div class="ch"><span>ADVERSARIAL REVIEW</span><span class="right" id="rv-when">—</span></div>
+  <div class="evid" id="rv-verdict"></div>
+  <div id="rv-list"></div>
+  <div class="ch sub2"><span>3 PRE-DECLARED IMPROVEMENT IDEAS · WALK-FORWARD</span></div>
+  <div class="tblwrap"><table class="tbl" id="tbl-rv"></table></div>
+  <div class="note" id="rv-note"></div>
 </section>
 
 <!-- ============ LIVE ============ -->

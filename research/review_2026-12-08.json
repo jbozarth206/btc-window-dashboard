@@ -1,0 +1,1251 @@
+{
+ "generated_ts": 1796781567,
+ "paper_only": true,
+ "oos_from": "2026-09-28",
+ "oos_to": "2026-12-08",
+ "oos_days": 72,
+ "holdout_from": "2026-11-18",
+ "windows": 9390,
+ "table": [
+  {
+   "id": "fav5",
+   "candidate": false,
+   "all": {
+    "fill_t": {
+     "trades": 6822,
+     "net": -153.76,
+     "avg": -0.0225,
+     "ci95": [
+      -0.0329,
+      -0.0121
+     ]
+    },
+    "fill_t_plus_1min": {
+     "trades": 6822,
+     "net": -162.13,
+     "avg": -0.0238,
+     "ci95": [
+      -0.0338,
+      -0.0137
+     ]
+    }
+   },
+   "discovery": {
+    "fill_t": {
+     "trades": 4844,
+     "net": -79.31,
+     "avg": -0.0164,
+     "ci95": [
+      -0.0286,
+      -0.0042
+     ]
+    },
+    "fill_t_plus_1min": {
+     "trades": 4844,
+     "net": -87.55,
+     "avg": -0.0181,
+     "ci95": [
+      -0.0299,
+      -0.0062
+     ]
+    }
+   },
+   "holdout": {
+    "fill_t": {
+     "trades": 1978,
+     "net": -74.45,
+     "avg": -0.0376,
+     "ci95": [
+      -0.0574,
+      -0.0179
+     ]
+    },
+    "fill_t_plus_1min": {
+     "trades": 1978,
+     "net": -74.58,
+     "avg": -0.0377,
+     "ci95": [
+      -0.0566,
+      -0.0188
+     ]
+    }
+   },
+   "passes": false
+  },
+  {
+   "id": "dist5",
+   "candidate": false,
+   "all": {
+    "fill_t": {
+     "trades": 6822,
+     "net": -163.48,
+     "avg": -0.024,
+     "ci95": [
+      -0.0344,
+      -0.0136
+     ]
+    },
+    "fill_t_plus_1min": {
+     "trades": 6822,
+     "net": -170.25,
+     "avg": -0.025,
+     "ci95": [
+      -0.035,
+      -0.0149
+     ]
+    }
+   },
+   "discovery": {
+    "fill_t": {
+     "trades": 4844,
+     "net": -93.63,
+     "avg": -0.0193,
+     "ci95": [
+      -0.0315,
+      -0.0071
+     ]
+    },
+    "fill_t_plus_1min": {
+     "trades": 4844,
+     "net": -101.78,
+     "avg": -0.021,
+     "ci95": [
+      -0.0328,
+      -0.0092
+     ]
+    }
+   },
+   "holdout": {
+    "fill_t": {
+     "trades": 1978,
+     "net": -69.85,
+     "avg": -0.0353,
+     "ci95": [
+      -0.055,
+      -0.0156
+     ]
+    },
+    "fill_t_plus_1min": {
+     "trades": 1978,
+     "net": -68.47,
+     "avg": -0.0346,
+     "ci95": [
+      -0.0535,
+      -0.0157
+     ]
+    }
+   },
+   "passes": false
+  },
+  {
+   "id": "dist5e3",
+   "candidate": false,
+   "all": {
+    "fill_t": {
+     "trades": 1295,
+     "net": -24.42,
+     "avg": -0.0189,
+     "ci95": [
+      -0.0423,
+      0.0046
+     ]
+    },
+    "fill_t_plus_1min": {
+     "trades": 1295,
+     "net": -26.45,
+     "avg": -0.0204,
+     "ci95": [
+      -0.0432,
+      0.0024
+     ]
+    }
+   },
+   "discovery": {
+    "fill_t": {
+     "trades": 947,
+     "net": -24.11,
+     "avg": -0.0255,
+     "ci95": [
+      -0.0528,
+      0.0019
+     ]
+    },
+    "fill_t_plus_1min": {
+     "trades": 947,
+     "net": -25.34,
+     "avg": -0.0268,
+     "ci95": [
+      -0.0533,
+      -0.0002
+     ]
+    }
+   },
+   "holdout": {
+    "fill_t": {
+     "trades": 348,
+     "net": -0.31,
+     "avg": -0.0009,
+     "ci95": [
+      -0.0463,
+      0.0445
+     ]
+    },
+    "fill_t_plus_1min": {
+     "trades": 348,
+     "net": -1.11,
+     "avg": -0.0032,
+     "ci95": [
+      -0.0476,
+      0.0412
+     ]
+    }
+   },
+   "passes": false
+  },
+  {
+   "id": "dist10e3",
+   "candidate": false,
+   "all": {
+    "fill_t": {
+     "trades": 689,
+     "net": -16.14,
+     "avg": -0.0234,
+     "ci95": [
+      -0.0566,
+      0.0098
+     ]
+    },
+    "fill_t_plus_1min": {
+     "trades": 689,
+     "net": -12.61,
+     "avg": -0.0183,
+     "ci95": [
+      -0.0497,
+      0.0131
+     ]
+    }
+   },
+   "discovery": {
+    "fill_t": {
+     "trades": 534,
+     "net": -19.42,
+     "avg": -0.0364,
+     "ci95": [
+      -0.0741,
+      0.0014
+     ]
+    },
+    "fill_t_plus_1min": {
+     "trades": 534,
+     "net": -15.59,
+     "avg": -0.0292,
+     "ci95": [
+      -0.0644,
+      0.006
+     ]
+    }
+   },
+   "holdout": {
+    "fill_t": {
+     "trades": 155,
+     "net": 3.27,
+     "avg": 0.0211,
+     "ci95": [
+      -0.0485,
+      0.0907
+     ]
+    },
+    "fill_t_plus_1min": {
+     "trades": 155,
+     "net": 2.98,
+     "avg": 0.0192,
+     "ci95": [
+      -0.0496,
+      0.088
+     ]
+    }
+   },
+   "passes": false
+  },
+  {
+   "id": "dist12e3",
+   "candidate": false,
+   "all": {
+    "fill_t": {
+     "trades": 542,
+     "net": -10.1,
+     "avg": -0.0186,
+     "ci95": [
+      -0.0578,
+      0.0205
+     ]
+    },
+    "fill_t_plus_1min": {
+     "trades": 542,
+     "net": -22.57,
+     "avg": -0.0416,
+     "ci95": [
+      -0.0758,
+      -0.0074
+     ]
+    }
+   },
+   "discovery": {
+    "fill_t": {
+     "trades": 428,
+     "net": -8.68,
+     "avg": -0.0203,
+     "ci95": [
+      -0.064,
+      0.0234
+     ]
+    },
+    "fill_t_plus_1min": {
+     "trades": 428,
+     "net": -18.47,
+     "avg": -0.0431,
+     "ci95": [
+      -0.0814,
+      -0.0049
+     ]
+    }
+   },
+   "holdout": {
+    "fill_t": {
+     "trades": 114,
+     "net": -1.42,
+     "avg": -0.0124,
+     "ci95": [
+      -0.1009,
+      0.076
+     ]
+    },
+    "fill_t_plus_1min": {
+     "trades": 114,
+     "net": -4.1,
+     "avg": -0.036,
+     "ci95": [
+      -0.113,
+      0.0411
+     ]
+    }
+   },
+   "passes": false
+  },
+  {
+   "id": "learn",
+   "candidate": false,
+   "all": {
+    "fill_t": {
+     "trades": 1295,
+     "net": 1.25,
+     "avg": 0.001,
+     "ci95": [
+      -0.0216,
+      0.0235
+     ]
+    },
+    "fill_t_plus_1min": {
+     "trades": 1295,
+     "net": -7.52,
+     "avg": -0.0058,
+     "ci95": [
+      -0.0274,
+      0.0157
+     ]
+    }
+   },
+   "discovery": {
+    "fill_t": {
+     "trades": 1039,
+     "net": 1.92,
+     "avg": 0.0018,
+     "ci95": [
+      -0.0228,
+      0.0265
+     ]
+    },
+    "fill_t_plus_1min": {
+     "trades": 1039,
+     "net": -6.08,
+     "avg": -0.0058,
+     "ci95": [
+      -0.0296,
+      0.0179
+     ]
+    }
+   },
+   "holdout": {
+    "fill_t": {
+     "trades": 256,
+     "net": -0.67,
+     "avg": -0.0026,
+     "ci95": [
+      -0.057,
+      0.0517
+     ]
+    },
+    "fill_t_plus_1min": {
+     "trades": 256,
+     "net": -1.44,
+     "avg": -0.0056,
+     "ci95": [
+      -0.0568,
+      0.0455
+     ]
+    }
+   },
+   "passes": false
+  },
+  {
+   "id": "learn_guard",
+   "candidate": true,
+   "all": {
+    "fill_t": {
+     "trades": 204,
+     "net": -1.96,
+     "avg": -0.0096,
+     "ci95": [
+      -0.0676,
+      0.0484
+     ]
+    },
+    "fill_t_plus_1min": {
+     "trades": 204,
+     "net": -3.91,
+     "avg": -0.0192,
+     "ci95": [
+      -0.0732,
+      0.0349
+     ]
+    }
+   },
+   "discovery": {
+    "fill_t": {
+     "trades": 128,
+     "net": 0.62,
+     "avg": 0.0049,
+     "ci95": [
+      -0.0677,
+      0.0775
+     ]
+    },
+    "fill_t_plus_1min": {
+     "trades": 128,
+     "net": -0.66,
+     "avg": -0.0052,
+     "ci95": [
+      -0.0718,
+      0.0614
+     ]
+    }
+   },
+   "holdout": {
+    "fill_t": {
+     "trades": 76,
+     "net": -2.58,
+     "avg": -0.034,
+     "ci95": [
+      -0.1307,
+      0.0627
+     ]
+    },
+    "fill_t_plus_1min": {
+     "trades": 76,
+     "net": -3.24,
+     "avg": -0.0427,
+     "ci95": [
+      -0.1352,
+      0.0498
+     ]
+    }
+   },
+   "passes": false
+  },
+  {
+   "id": "cal5",
+   "candidate": true,
+   "all": {
+    "fill_t": {
+     "trades": 70,
+     "net": -5.93,
+     "avg": -0.0847,
+     "ci95": [
+      -0.1916,
+      0.0222
+     ]
+    },
+    "fill_t_plus_1min": {
+     "trades": 70,
+     "net": -6.75,
+     "avg": -0.0965,
+     "ci95": [
+      -0.2009,
+      0.0079
+     ]
+    }
+   },
+   "discovery": {
+    "fill_t": {
+     "trades": 70,
+     "net": -5.93,
+     "avg": -0.0847,
+     "ci95": [
+      -0.1916,
+      0.0222
+     ]
+    },
+    "fill_t_plus_1min": {
+     "trades": 70,
+     "net": -6.75,
+     "avg": -0.0965,
+     "ci95": [
+      -0.2009,
+      0.0079
+     ]
+    }
+   },
+   "holdout": {
+    "fill_t": {
+     "trades": 0,
+     "net": 0.0,
+     "avg": null,
+     "ci95": null
+    },
+    "fill_t_plus_1min": {
+     "trades": 0,
+     "net": 0.0,
+     "avg": null,
+     "ci95": null
+    }
+   },
+   "passes": false
+  },
+  {
+   "id": "dist5e3_vol",
+   "candidate": true,
+   "all": {
+    "fill_t": {
+     "trades": 234,
+     "net": -3.49,
+     "avg": -0.0149,
+     "ci95": [
+      -0.0698,
+      0.04
+     ]
+    },
+    "fill_t_plus_1min": {
+     "trades": 234,
+     "net": -4.17,
+     "avg": -0.0178,
+     "ci95": [
+      -0.0709,
+      0.0353
+     ]
+    }
+   },
+   "discovery": {
+    "fill_t": {
+     "trades": 62,
+     "net": -3.12,
+     "avg": -0.0504,
+     "ci95": [
+      -0.1564,
+      0.0557
+     ]
+    },
+    "fill_t_plus_1min": {
+     "trades": 62,
+     "net": -2.55,
+     "avg": -0.0411,
+     "ci95": [
+      -0.1445,
+      0.0622
+     ]
+    }
+   },
+   "holdout": {
+    "fill_t": {
+     "trades": 172,
+     "net": -0.36,
+     "avg": -0.0021,
+     "ci95": [
+      -0.0663,
+      0.0621
+     ]
+    },
+    "fill_t_plus_1min": {
+     "trades": 172,
+     "net": -1.62,
+     "avg": -0.0094,
+     "ci95": [
+      -0.0715,
+      0.0527
+     ]
+    }
+   },
+   "passes": false
+  }
+ ],
+ "days": [
+  {
+   "date": "2026-09-28",
+   "learn": "dist@8/e2c",
+   "guard": false,
+   "guard_reason": "lookback avg 1.36c (90% lower bound -1.36c), last 7d +3.11",
+   "cal_abstain": false,
+   "vol_allowed": [
+    2
+   ]
+  },
+  {
+   "date": "2026-09-29",
+   "learn": "dist@8/e2c",
+   "guard": false,
+   "guard_reason": "lookback avg 1.27c (90% lower bound -1.50c), last 7d +3.68",
+   "cal_abstain": true,
+   "vol_allowed": [
+    2
+   ]
+  },
+  {
+   "date": "2026-09-30",
+   "learn": "dist@8/e2c",
+   "guard": false,
+   "guard_reason": "lookback avg 0.66c (90% lower bound -2.15c), last 7d -0.38",
+   "cal_abstain": true,
+   "vol_allowed": [
+    2
+   ]
+  },
+  {
+   "date": "2026-10-01",
+   "learn": "dist@8/e2c",
+   "guard": false,
+   "guard_reason": "lookback avg 0.39c (90% lower bound -2.45c), last 7d +2.14",
+   "cal_abstain": false,
+   "vol_allowed": [
+    2
+   ]
+  },
+  {
+   "date": "2026-10-02",
+   "learn": "dist@8/e2c",
+   "guard": false,
+   "guard_reason": "lookback avg 1.21c (90% lower bound -1.66c), last 7d +0.70",
+   "cal_abstain": false,
+   "vol_allowed": [
+    2
+   ]
+  },
+  {
+   "date": "2026-10-03",
+   "learn": "dist@8/e2c",
+   "guard": false,
+   "guard_reason": "lookback avg 0.72c (90% lower bound -2.16c), last 7d -0.68",
+   "cal_abstain": false,
+   "vol_allowed": [
+    2
+   ]
+  },
+  {
+   "date": "2026-10-04",
+   "learn": "fav@8/all",
+   "guard": false,
+   "guard_reason": "lookback avg 0.49c (90% lower bound -0.85c), last 7d +0.79",
+   "cal_abstain": false,
+   "vol_allowed": [
+    2
+   ]
+  },
+  {
+   "date": "2026-10-05",
+   "learn": "fav@8/all",
+   "guard": false,
+   "guard_reason": "lookback avg 0.89c (90% lower bound -0.45c), last 7d -2.83",
+   "cal_abstain": false,
+   "vol_allowed": [
+    2
+   ]
+  },
+  {
+   "date": "2026-10-06",
+   "learn": "fav@8/all",
+   "guard": false,
+   "guard_reason": "lookback avg 0.91c (90% lower bound -0.44c), last 7d -2.18",
+   "cal_abstain": false,
+   "vol_allowed": []
+  },
+  {
+   "date": "2026-10-07",
+   "learn": "fav@8/all",
+   "guard": false,
+   "guard_reason": "lookback avg 0.03c (90% lower bound -1.34c), last 7d -8.54",
+   "cal_abstain": false,
+   "vol_allowed": []
+  },
+  {
+   "date": "2026-10-08",
+   "learn": "fav@8/all",
+   "guard": false,
+   "guard_reason": "lookback avg -0.21c (90% lower bound -1.58c), last 7d -10.76",
+   "cal_abstain": true,
+   "vol_allowed": []
+  },
+  {
+   "date": "2026-10-09",
+   "learn": "fav@8/all",
+   "guard": false,
+   "guard_reason": "lookback avg -0.24c (90% lower bound -1.61c), last 7d -10.86",
+   "cal_abstain": true,
+   "vol_allowed": []
+  },
+  {
+   "date": "2026-10-10",
+   "learn": "dist@12/e2c",
+   "guard": false,
+   "guard_reason": "lookback avg -2.16c (90% lower bound -6.91c), last 7d -0.86",
+   "cal_abstain": true,
+   "vol_allowed": []
+  },
+  {
+   "date": "2026-10-11",
+   "learn": "dist@12/e5c",
+   "guard": false,
+   "guard_reason": "lookback avg -1.45c (90% lower bound -7.17c), last 7d -1.13",
+   "cal_abstain": true,
+   "vol_allowed": []
+  },
+  {
+   "date": "2026-10-12",
+   "learn": "dist@8/e5c",
+   "guard": false,
+   "guard_reason": "lookback avg 0.35c (90% lower bound -4.79c), last 7d +2.32",
+   "cal_abstain": true,
+   "vol_allowed": [
+    2
+   ]
+  },
+  {
+   "date": "2026-10-13",
+   "learn": "dist@8/e5c",
+   "guard": false,
+   "guard_reason": "lookback avg 1.36c (90% lower bound -3.95c), last 7d +3.32",
+   "cal_abstain": true,
+   "vol_allowed": [
+    2
+   ]
+  },
+  {
+   "date": "2026-10-14",
+   "learn": "dist@8/e5c",
+   "guard": false,
+   "guard_reason": "lookback avg 1.02c (90% lower bound -4.46c), last 7d +1.96",
+   "cal_abstain": false,
+   "vol_allowed": [
+    2
+   ]
+  },
+  {
+   "date": "2026-10-15",
+   "learn": "dist@8/e5c",
+   "guard": false,
+   "guard_reason": "lookback avg 0.81c (90% lower bound -4.68c), last 7d +2.39",
+   "cal_abstain": true,
+   "vol_allowed": [
+    2
+   ]
+  },
+  {
+   "date": "2026-10-16",
+   "learn": "dist@8/e5c",
+   "guard": false,
+   "guard_reason": "lookback avg 0.99c (90% lower bound -4.47c), last 7d +4.01",
+   "cal_abstain": false,
+   "vol_allowed": [
+    2
+   ]
+  },
+  {
+   "date": "2026-10-17",
+   "learn": "dist@8/e5c",
+   "guard": false,
+   "guard_reason": "lookback avg 2.64c (90% lower bound -2.78c), last 7d +7.61",
+   "cal_abstain": false,
+   "vol_allowed": [
+    2
+   ]
+  },
+  {
+   "date": "2026-10-18",
+   "learn": "dist@8/e5c",
+   "guard": false,
+   "guard_reason": "lookback avg 3.71c (90% lower bound -1.80c), last 7d +4.71",
+   "cal_abstain": false,
+   "vol_allowed": [
+    2
+   ]
+  },
+  {
+   "date": "2026-10-19",
+   "learn": "dist@8/e5c",
+   "guard": false,
+   "guard_reason": "lookback avg 4.22c (90% lower bound -1.44c), last 7d +2.28",
+   "cal_abstain": false,
+   "vol_allowed": []
+  },
+  {
+   "date": "2026-10-20",
+   "learn": "dist@8/e5c",
+   "guard": false,
+   "guard_reason": "lookback avg 4.89c (90% lower bound -0.99c), last 7d +1.81",
+   "cal_abstain": true,
+   "vol_allowed": []
+  },
+  {
+   "date": "2026-10-21",
+   "learn": "dist@8/e5c",
+   "guard": false,
+   "guard_reason": "lookback avg 4.65c (90% lower bound -1.33c), last 7d +2.73",
+   "cal_abstain": true,
+   "vol_allowed": []
+  },
+  {
+   "date": "2026-10-22",
+   "learn": "dist@8/e5c",
+   "guard": false,
+   "guard_reason": "lookback avg 4.99c (90% lower bound -0.86c), last 7d +2.85",
+   "cal_abstain": true,
+   "vol_allowed": []
+  },
+  {
+   "date": "2026-10-23",
+   "learn": "dist@8/e5c",
+   "guard": true,
+   "guard_reason": "lookback avg 6.24c (90% lower bound 0.47c), last 7d +2.67",
+   "cal_abstain": true,
+   "vol_allowed": []
+  },
+  {
+   "date": "2026-10-24",
+   "learn": "dist@8/e5c",
+   "guard": true,
+   "guard_reason": "lookback avg 10.33c (90% lower bound 4.67c), last 7d +2.93",
+   "cal_abstain": true,
+   "vol_allowed": []
+  },
+  {
+   "date": "2026-10-25",
+   "learn": "dist@8/e3c",
+   "guard": false,
+   "guard_reason": "lookback avg 1.03c (90% lower bound -3.37c), last 7d -1.84",
+   "cal_abstain": true,
+   "vol_allowed": []
+  },
+  {
+   "date": "2026-10-26",
+   "learn": "dist@8/e3c",
+   "guard": false,
+   "guard_reason": "lookback avg -0.56c (90% lower bound -5.13c), last 7d -2.33",
+   "cal_abstain": true,
+   "vol_allowed": []
+  },
+  {
+   "date": "2026-10-27",
+   "learn": "dist@8/e3c",
+   "guard": false,
+   "guard_reason": "lookback avg -0.75c (90% lower bound -5.18c), last 7d -0.04",
+   "cal_abstain": true,
+   "vol_allowed": []
+  },
+  {
+   "date": "2026-10-28",
+   "learn": "dist@8/e3c",
+   "guard": false,
+   "guard_reason": "lookback avg -0.22c (90% lower bound -4.40c), last 7d +1.15",
+   "cal_abstain": true,
+   "vol_allowed": []
+  },
+  {
+   "date": "2026-10-29",
+   "learn": "dist@8/e3c",
+   "guard": false,
+   "guard_reason": "lookback avg 1.61c (90% lower bound -2.38c), last 7d +4.84",
+   "cal_abstain": true,
+   "vol_allowed": []
+  },
+  {
+   "date": "2026-10-30",
+   "learn": "dist@8/e3c",
+   "guard": false,
+   "guard_reason": "lookback avg 1.41c (90% lower bound -2.53c), last 7d +4.48",
+   "cal_abstain": true,
+   "vol_allowed": []
+  },
+  {
+   "date": "2026-10-31",
+   "learn": "dist@8/e3c",
+   "guard": false,
+   "guard_reason": "lookback avg 2.22c (90% lower bound -1.71c), last 7d +6.40",
+   "cal_abstain": true,
+   "vol_allowed": []
+  },
+  {
+   "date": "2026-11-01",
+   "learn": "dist@12/e2c",
+   "guard": false,
+   "guard_reason": "lookback avg 5.00c (90% lower bound -0.07c), last 7d +5.81",
+   "cal_abstain": true,
+   "vol_allowed": []
+  },
+  {
+   "date": "2026-11-02",
+   "learn": "dist@12/e2c",
+   "guard": true,
+   "guard_reason": "lookback avg 5.79c (90% lower bound 0.64c), last 7d +7.48",
+   "cal_abstain": true,
+   "vol_allowed": []
+  },
+  {
+   "date": "2026-11-03",
+   "learn": "dist@12/e2c",
+   "guard": true,
+   "guard_reason": "lookback avg 6.66c (90% lower bound 1.63c), last 7d +7.10",
+   "cal_abstain": true,
+   "vol_allowed": []
+  },
+  {
+   "date": "2026-11-04",
+   "learn": "dist@8/e2c",
+   "guard": false,
+   "guard_reason": "lookback avg 2.92c (90% lower bound -0.07c), last 7d +3.37",
+   "cal_abstain": true,
+   "vol_allowed": []
+  },
+  {
+   "date": "2026-11-05",
+   "learn": "dist@8/e2c",
+   "guard": true,
+   "guard_reason": "lookback avg 3.18c (90% lower bound 0.21c), last 7d +1.55",
+   "cal_abstain": true,
+   "vol_allowed": []
+  },
+  {
+   "date": "2026-11-06",
+   "learn": "dist@12/e2c",
+   "guard": false,
+   "guard_reason": "lookback avg 5.01c (90% lower bound -0.21c), last 7d +3.29",
+   "cal_abstain": true,
+   "vol_allowed": []
+  },
+  {
+   "date": "2026-11-07",
+   "learn": "dist@12/e2c",
+   "guard": true,
+   "guard_reason": "lookback avg 7.28c (90% lower bound 2.26c), last 7d +3.04",
+   "cal_abstain": true,
+   "vol_allowed": []
+  },
+  {
+   "date": "2026-11-08",
+   "learn": "dist@5/e5c",
+   "guard": true,
+   "guard_reason": "lookback avg 7.79c (90% lower bound 3.92c), last 7d +8.73",
+   "cal_abstain": true,
+   "vol_allowed": []
+  },
+  {
+   "date": "2026-11-09",
+   "learn": "dist@5/e5c",
+   "guard": true,
+   "guard_reason": "lookback avg 9.52c (90% lower bound 5.83c), last 7d +9.94",
+   "cal_abstain": true,
+   "vol_allowed": []
+  },
+  {
+   "date": "2026-11-10",
+   "learn": "dist@5/e5c",
+   "guard": true,
+   "guard_reason": "lookback avg 9.65c (90% lower bound 5.91c), last 7d +9.42",
+   "cal_abstain": true,
+   "vol_allowed": []
+  },
+  {
+   "date": "2026-11-11",
+   "learn": "dist@5/e5c",
+   "guard": true,
+   "guard_reason": "lookback avg 9.45c (90% lower bound 5.62c), last 7d +8.96",
+   "cal_abstain": true,
+   "vol_allowed": []
+  },
+  {
+   "date": "2026-11-12",
+   "learn": "dist@5/e5c",
+   "guard": true,
+   "guard_reason": "lookback avg 7.81c (90% lower bound 3.83c), last 7d +6.23",
+   "cal_abstain": true,
+   "vol_allowed": []
+  },
+  {
+   "date": "2026-11-13",
+   "learn": "dist@5/e5c",
+   "guard": true,
+   "guard_reason": "lookback avg 7.91c (90% lower bound 3.89c), last 7d +6.85",
+   "cal_abstain": true,
+   "vol_allowed": []
+  },
+  {
+   "date": "2026-11-14",
+   "learn": "dist@5/e5c",
+   "guard": true,
+   "guard_reason": "lookback avg 8.15c (90% lower bound 4.18c), last 7d +5.23",
+   "cal_abstain": true,
+   "vol_allowed": [
+    0
+   ]
+  },
+  {
+   "date": "2026-11-15",
+   "learn": "dist@5/e5c",
+   "guard": true,
+   "guard_reason": "lookback avg 7.35c (90% lower bound 3.24c), last 7d +1.19",
+   "cal_abstain": true,
+   "vol_allowed": [
+    0
+   ]
+  },
+  {
+   "date": "2026-11-16",
+   "learn": "dist@5/e5c",
+   "guard": false,
+   "guard_reason": "lookback avg 7.55c (90% lower bound 3.21c), last 7d -0.52",
+   "cal_abstain": true,
+   "vol_allowed": []
+  },
+  {
+   "date": "2026-11-17",
+   "learn": "dist@5/e5c",
+   "guard": true,
+   "guard_reason": "lookback avg 8.50c (90% lower bound 4.12c), last 7d +1.03",
+   "cal_abstain": true,
+   "vol_allowed": [
+    0
+   ]
+  },
+  {
+   "date": "2026-11-18",
+   "learn": "dist@5/e1c",
+   "guard": true,
+   "guard_reason": "lookback avg 3.34c (90% lower bound 0.67c), last 7d +3.24",
+   "cal_abstain": true,
+   "vol_allowed": []
+  },
+  {
+   "date": "2026-11-19",
+   "learn": "dist@5/e5c",
+   "guard": true,
+   "guard_reason": "lookback avg 6.65c (90% lower bound 1.95c), last 7d +1.81",
+   "cal_abstain": true,
+   "vol_allowed": [
+    0
+   ]
+  },
+  {
+   "date": "2026-11-20",
+   "learn": "dist@5/e5c",
+   "guard": true,
+   "guard_reason": "lookback avg 7.71c (90% lower bound 3.03c), last 7d +2.62",
+   "cal_abstain": true,
+   "vol_allowed": [
+    0
+   ]
+  },
+  {
+   "date": "2026-11-21",
+   "learn": "dist@5/e5c",
+   "guard": true,
+   "guard_reason": "lookback avg 5.92c (90% lower bound 0.92c), last 7d +1.52",
+   "cal_abstain": true,
+   "vol_allowed": [
+    0
+   ]
+  },
+  {
+   "date": "2026-11-22",
+   "learn": "dist@8/e3c",
+   "guard": false,
+   "guard_reason": "lookback avg 3.31c (90% lower bound -0.97c), last 7d +3.14",
+   "cal_abstain": true,
+   "vol_allowed": [
+    0
+   ]
+  },
+  {
+   "date": "2026-11-23",
+   "learn": "dist@8/e3c",
+   "guard": false,
+   "guard_reason": "lookback avg 2.99c (90% lower bound -1.46c), last 7d +3.39",
+   "cal_abstain": true,
+   "vol_allowed": [
+    0
+   ]
+  },
+  {
+   "date": "2026-11-24",
+   "learn": "dist@10/e2c",
+   "guard": false,
+   "guard_reason": "lookback avg 2.47c (90% lower bound -1.94c), last 7d +1.63",
+   "cal_abstain": true,
+   "vol_allowed": [
+    0
+   ]
+  },
+  {
+   "date": "2026-11-25",
+   "learn": "dist@12/e1c",
+   "guard": false,
+   "guard_reason": "lookback avg 3.16c (90% lower bound -1.97c), last 7d -1.89",
+   "cal_abstain": true,
+   "vol_allowed": [
+    0
+   ]
+  },
+  {
+   "date": "2026-11-26",
+   "learn": "dist@12/e1c",
+   "guard": false,
+   "guard_reason": "lookback avg 3.41c (90% lower bound -1.86c), last 7d -0.07",
+   "cal_abstain": true,
+   "vol_allowed": [
+    0
+   ]
+  },
+  {
+   "date": "2026-11-27",
+   "learn": "dist@5/e3c",
+   "guard": false,
+   "guard_reason": "lookback avg 1.66c (90% lower bound -2.09c), last 7d -1.67",
+   "cal_abstain": true,
+   "vol_allowed": [
+    0
+   ]
+  },
+  {
+   "date": "2026-11-28",
+   "learn": "dist@5/e3c",
+   "guard": false,
+   "guard_reason": "lookback avg 1.40c (90% lower bound -2.24c), last 7d -0.87",
+   "cal_abstain": true,
+   "vol_allowed": [
+    0
+   ]
+  },
+  {
+   "date": "2026-11-29",
+   "learn": "dist@10/e2c",
+   "guard": false,
+   "guard_reason": "lookback avg 1.87c (90% lower bound -2.51c), last 7d +3.15",
+   "cal_abstain": true,
+   "vol_allowed": [
+    0
+   ]
+  },
+  {
+   "date": "2026-11-30",
+   "learn": "dist@10/e2c",
+   "guard": false,
+   "guard_reason": "lookback avg 3.54c (90% lower bound -0.91c), last 7d +2.25",
+   "cal_abstain": true,
+   "vol_allowed": [
+    0
+   ]
+  },
+  {
+   "date": "2026-12-01",
+   "learn": "dist@10/e2c",
+   "guard": true,
+   "guard_reason": "lookback avg 4.53c (90% lower bound 0.13c), last 7d +4.89",
+   "cal_abstain": true,
+   "vol_allowed": [
+    0
+   ]
+  },
+  {
+   "date": "2026-12-02",
+   "learn": "dist@10/e2c",
+   "guard": false,
+   "guard_reason": "lookback avg 3.96c (90% lower bound -0.35c), last 7d +3.54",
+   "cal_abstain": true,
+   "vol_allowed": [
+    0
+   ]
+  },
+  {
+   "date": "2026-12-03",
+   "learn": "dist@10/e2c",
+   "guard": false,
+   "guard_reason": "lookback avg 3.11c (90% lower bound -1.21c), last 7d +2.25",
+   "cal_abstain": true,
+   "vol_allowed": [
+    0,
+    1
+   ]
+  },
+  {
+   "date": "2026-12-04",
+   "learn": "dist@10/e2c",
+   "guard": true,
+   "guard_reason": "lookback avg 4.86c (90% lower bound 0.54c), last 7d +4.76",
+   "cal_abstain": true,
+   "vol_allowed": [
+    0,
+    2
+   ]
+  },
+  {
+   "date": "2026-12-05",
+   "learn": "dist@10/e2c",
+   "guard": false,
+   "guard_reason": "lookback avg 4.30c (90% lower bound -0.11c), last 7d +3.11",
+   "cal_abstain": true,
+   "vol_allowed": [
+    1,
+    2
+   ]
+  },
+  {
+   "date": "2026-12-06",
+   "learn": "dist@10/e2c",
+   "guard": false,
+   "guard_reason": "lookback avg 4.17c (90% lower bound -0.41c), last 7d +2.50",
+   "cal_abstain": true,
+   "vol_allowed": [
+    1,
+    2
+   ]
+  },
+  {
+   "date": "2026-12-07",
+   "learn": "dist@5/e3c",
+   "guard": false,
+   "guard_reason": "lookback avg 2.48c (90% lower bound -1.21c), last 7d +3.40",
+   "cal_abstain": true,
+   "vol_allowed": [
+    1,
+    2
+   ]
+  },
+  {
+   "date": "2026-12-08",
+   "learn": "dist@5/e3c",
+   "guard": false,
+   "guard_reason": "lookback avg 1.86c (90% lower bound -1.81c), last 7d +0.68",
+   "cal_abstain": true,
+   "vol_allowed": [
+    1,
+    2
+   ]
+  }
+ ],
+ "doc": "Dec 8 2026 review: walk-forward, out-of-sample test of 3 PRE-DECLARED candidate improvements (paper only).\n\nCandidates (declared before looking at results; at most these 3 are eligible for the forward test):\n  learn_guard : the 'learn' grid/selection, but ABSTAIN unless the chosen params were convincingly positive in the\n                lookback (one-sided 90% lower bound of avg net > 0) AND positive over its most recent 7 days.\n  cal5        : market-anchored calibration at minute 5: P(up) = sigmoid(logit(mid) + a + b*z_dist), fit nightly on the\n                prior 28 days of settled windows; abstains for the day unless it beat the market's log-loss on a\n                7-day validation split. Trades the better side if P beats the ask by >= 3c.\n  dist5e3_vol : the frozen dist5e3 rule, but only in volatility terciles (trailing 2h sigma at minute 5) whose\n                dist5e3 result over the prior 28 days was positive with >= 30 trades.\nEvery ET day D is traded with choices made from windows that settled before D 00:00 ET.\nFills: (a) the 1-min candle close ask at the decision minute (as the forward test does) and (b) the close one\nminute LATER (a slow, realistic fill). Selection rule: net > 0 in discovery AND in the 21-day holdout, under BOTH fills.\n"
+}

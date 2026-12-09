@@ -27,6 +27,13 @@ def jdump(p, obj):
     tmp.replace(p)
 
 
+DEFER_MAX_S = 48 * 3600          # retry a window whose data fetch failed for up to 48h before logging it as missing
+
+
+class Defer(Exception):
+    """Data for this window could not be fetched right now - log nothing for it and retry on the next tick."""
+
+
 def spec():
     p = ROOT / "ta_strategies.json"
     return json.loads(p.read_text()) if p.exists() else None
@@ -82,9 +89,13 @@ def rows_for_window(out, sp, active, m, kb, log=print):
         try:
             bars = feeds.coinbase_candles_v(t - 250 * 60, t)
             bars.sort()
-            row = ta_bt.window_row(bars, [b[0] for b in bars], m, kb)
         except Exception as e:
+            # a transient feed error must not become a permanent "no_data" row: defer the whole window (review fix, Dec 8)
+            if time.time() - m["close_ts"] < DEFER_MAX_S:
+                raise Defer(f"TA candles failed for {m['ticker']}: {e}")
             log("TA: candles failed for", m["ticker"], e)
+            bars = []
+        row = ta_bt.window_row(bars, [b[0] for b in bars], m, kb) if bars else None
         if row is None:
             status = "no_data"
     out_rows = []

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Backstop for GitHub's scheduled workflows, which have never fired on this repo.
+# Backstop for GitHub's scheduled workflows, which fire only every ~6-13 h on this repo.
 # Dispatches `record` if no run was created in the last 8 minutes. No secrets here;
 # uses the box user's existing `gh` login (workflow scope). Never places orders.
 set -u

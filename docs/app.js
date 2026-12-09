@@ -8,7 +8,7 @@ const DATA = (window.DATA_BASE || `https://raw.githubusercontent.com/${REPO}/dat
 const $ = id => document.getElementById(id);
 const C = {teal:'#3ee6c9', green:'#37d98c', red:'#ff4d5e', amber:'#ffb224', text:'#e9eef3', muted:'#7b8794', dim:'#56606b', line:'#242b33', blue:'#6aa8ff', purple:'#c58bff'};
 const FONT = 'ui-monospace,"SF Mono",Menlo,Consolas,"DejaVu Sans Mono",monospace';
-const S = {tabt:null, fwd:null, cur:null, recent:null, bt:null, pat:null, candles:{}, ticks:[], feeds:{}, live:null};
+const S = {review:null, tabt:null, fwd:null, cur:null, recent:null, bt:null, pat:null, candles:{}, ticks:[], feeds:{}, live:null};
 
 /* ---------------- formatting ---------------- */
 const pad = n => String(n).padStart(2,'0');
@@ -149,8 +149,8 @@ function renderForward(){
   const row = s => `<tr class="${s.role==='default'?'def':(s.role==='control'?'ctl':(s.role==='learner'?'lrn':(s.role==='ta'?'ta':'')))}"><td>${LBL[s.id]||s.label}</td><td>${nf(s.trades)}</td><td>${s.trades?pct(s.hit,0):'—'}</td><td class="${s.net>=0?'up':'down'}">${s.trades?smoney(s.net):'—'}</td><td>${s.avg_net!=null?cts(s.avg_net*100):'—'}${s.ci95!=null?' <span class="mut">±'+(s.ci95*100).toFixed(1)+'</span>':''}</td><td class="${s.max_dd<0?'down':''}">${s.trades?money(s.max_dd):'—'}</td></tr>`;
   $('tbl-fwd').innerHTML = '<tr><th>STRATEGY</th><th>TRADES</th><th>HIT</th><th>NET</th><th>AVG/TRADE ±95%</th><th>MAX DD</th></tr>' + f.strategies.map(row).join('');
   $('fwd-evidence').innerHTML = `<b>Reading it:</b> ${f.evidence} Go-live bar you set: profitable after ~2 weeks. Compare against the <i>control</i> (just buy the favorite) and the ± interval — a few dollars of luck either way is noise.`;
-  $('fwd-note').textContent = `Forward-only: rules frozen at start (hash ${f.strategies_sha256}), only windows that opened after ${dayfmt(f.start_ts)} count, log is append-only + hash-chained (head ${f.chain_head||'—'}). ${f.coverage.missed? f.coverage.missed+' window(s) missed by the scheduler. ':''}${f.assumptions}`;
-  drawFwd(); renderLearner(); renderTA();
+  $('fwd-note').textContent = `Forward-only: rules frozen at start (hash ${f.strategies_sha256}), only windows that opened after ${dayfmt(f.start_ts)} count, log is append-only + hash-chained (head ${f.chain_head||'—'}). ${f.coverage.missed? f.coverage.missed+' listed window(s) not logged yet. ':''}${f.assumptions}`;
+  drawFwd(); renderLearner(); renderTA(); renderHealth(); renderReality();
 }
 const pidShort = p => p ? `${p.model==='fav'?'favorite':'dist'} @${p.minute} · ${p.min_edge==null?'all':'≥'+Math.round(p.min_edge*100)+'¢'}` : '—';
 const pidText = p => p ? `${p.model==='fav'?'market favorite':'distance model'} @ minute ${p.minute}${p.min_edge==null?' · every window':' · edge ≥ '+Math.round(p.min_edge*100)+'¢'}` : '—';
@@ -170,6 +170,40 @@ function renderLearner(){
   const w = L.walk_forward;
   $('learn-wf').innerHTML = w ? `<b>Backtest, walk-forward (reference only, not forward):</b> over ${w.days} days (${w.from} → ${w.to}) retuning each day on the prior ${w.lookback_days} days, this learner would have made <b>${smoney(w.net)}</b> on ${nf(w.trades)} trades (hit ${pct(w.hit,0)}). Same period, fixed rules: default ${smoney(w.same_period_baselines_net.dist5)}, min-10/3¢ ${smoney(w.same_period_baselines_net.dist10e3)}, favorite ${smoney(w.same_period_baselines_net.fav5)}.` : 'Walk-forward backtest appears after the first daily run.';
   $('learn-note').textContent = `Forward-only from ${L.start_ts?dayfmt(L.start_ts):'—'}. Parameters are re-picked once per ET day using only windows that had settled before the retune (min ${L.spec.min_trades} trades else fallback ${pidText(L.spec.fallback)}). Every trade is logged with the params used. *TUNE NET is in-sample hindsight. ${L.n_retunes} retune(s) so far.`;
+}
+function renderHealth(){
+  const f = S.fwd; if (!f) return;
+  const h = f.health || {}, cov = f.coverage || {}, age = nowS() - (f.generated_ts||0);
+  let st = h.status || 'ok', issues = (h.issues||[]).slice();
+  if (age > 45*60) { st = 'bad'; issues.unshift(`No recorder run for ${ago(age)}. GitHub's own schedule only fires every few hours here and the box poller only runs while the box is awake - results back-fill on the next run, but this page is behind.`); }
+  else if (age > 20*60 && st === 'ok') { st = 'warn'; issues.unshift(`Last recorder run ${ago(age)} ago (normally every ~10 min).`); }
+  const chip = $('hl-status'); chip.className = 'hl-chip ' + st; chip.textContent = {ok:'OK', warn:'CHECK', bad:'PROBLEM'}[st] || st;
+  const ev = h.runs_24h_by_event || {}, evs = Object.entries(ev).map(([k,v])=>`${k==='workflow_dispatch'?'box poller/manual':k} ${v}`).join(', ');
+  const gap = h.max_gap_24h_min!=null ? `${Math.floor(h.max_gap_24h_min/60)}h${pad(h.max_gap_24h_min%60)}m` : '—';
+  const listed = cov.listed_settled!=null ? `${nf(cov.windows_logged)} of ${nf(cov.listed_settled)} windows Kalshi listed are logged${cov.not_listed?` (${cov.not_listed} slot${cov.not_listed>1?'s':''} had no market - Kalshi's Thursday maintenance)`:''}` : `${nf(cov.windows_logged)} of ${nf(cov.windows_elapsed)} windows logged`;
+  $('hl-body').innerHTML = `Data <b>${ago(age)}</b> old · runs in last 24h: <b>${h.runs_24h ?? '—'}</b>${evs?` (${evs})`:''} · longest gap <b>${gap}</b><br>`+
+    `Coverage: <b>${listed}</b>${h.median_log_lag_24h_min!=null?` · windows logged ~${h.median_log_lag_24h_min} min after they settle (median, 24h)`:''}<br>`+
+    `Nightly job: ${h.daily_ran_today?`<b>ran today</b> ${h.last_daily_ts?hhmm(h.last_daily_ts):''}${h.last_daily_secs!=null?` (${h.last_daily_secs}s)`:''}`:'<b>not yet today</b>'} · learner retune ${h.learn_retuned_today?'✓':'—'} · TA fit ${h.ta_fitted_today?'✓':'—'}`+
+    issues.map(t=>`<div class="iss ${st==='bad'?'bad':''}">${t}</div>`).join('');
+}
+function renderReality(){
+  const f = S.fwd; if (!f) return;
+  const rs = f.strategies.filter(s=>s.reality && s.trades);
+  if (!rs.length) { $('fwd-real').innerHTML=''; return; }
+  $('fwd-real').innerHTML = `<div class="cap">REALITY CHECK · same trades, re-priced</div><table><tr><th>STRATEGY</th><th>LOGGED</th><th>FILL 1 MIN LATER</th><th>EXACT FEE</th></tr>`+
+    rs.map(s=>{ const r=s.reality, cls=v=>v>=0?'up':'down';
+      return `<tr><td>${s.id}</td><td class="${cls(r.net_logged_same)}">${smoney(r.net_logged_same)}<span class="mut sm"> ${r.n}</span></td><td class="${cls(r.net_fill_1min_later)}">${smoney(r.net_fill_1min_later)}</td><td class="${cls(r.net_exact_fee)}">${smoney(r.net_exact_fee)}</td></tr>`; }).join('')+
+    `</table><div class="mut sm" style="white-space:normal;margin-top:4px">Fill 1 min later = bought at the ask one minute after the decision (a slow order). Exact fee = Kalshi's formula rounded to 1/100¢ (direct accounts) instead of the whole cent we charge. Separate view - the logged results above are never edited.</div>`;
+}
+function renderReview(){
+  const R = S.review; if (!R) return;
+  $('review').style.display='';
+  $('rv-when').textContent = R.date_label;
+  $('rv-verdict').innerHTML = `<b>Bottom line:</b> ${R.verdict}`;
+  $('rv-list').innerHTML = R.findings.map((x,i)=>`<div class="rv"><span class="sev ${x.severity}">${x.severity.toUpperCase()}</span><span class="t">${i+1}. ${x.title}</span><div>${x.evidence}</div><div class="imp">P&amp;L impact: ${x.impact}</div>${x.fix?`<div class="fix">Done: ${x.fix}</div>`:''}</div>`).join('');
+  const t = R.research;
+  $('tbl-rv').innerHTML = '<tr><th>RULE</th><th>TRADES</th><th>NET</th><th>1 MIN LATER</th><th>LAST 21D</th><th>PASS</th></tr>' + t.rows.map(r=>`<tr class="${r.candidate?'pick':'ctl'}"><td>${r.id}</td><td>${nf(r.trades)}</td><td class="${r.net>=0?'up':'down'}">${smoney(r.net)}</td><td class="${r.net1>=0?'up':'down'}">${smoney(r.net1)}</td><td class="${r.hold>=0?'up':'down'}">${smoney(r.hold)}</td><td>${r.candidate?(r.passes?'yes':'no'):'—'}</td></tr>`).join('');
+  $('rv-note').textContent = t.note;
 }
 const ciTxt = c => c ? `${cts(c[0]*100)}…${cts(c[1]*100)}` : '—';
 function renderTA(){
@@ -306,7 +340,8 @@ async function loadFast(){ // every ~60s: small files
   renderForward(); renderResults(); renderLive();
 }
 async function loadSlow(){ // history + backtest change daily
-  const [b,p,tb] = await Promise.allSettled([jget(DATA+'backtest/summary.json'), jget(DATA+'history/patterns.json'), jget(DATA+'ta/backtest.json')]);
+  const [b,p,tb,rv] = await Promise.allSettled([jget(DATA+'backtest/summary.json'), jget(DATA+'history/patterns.json'), jget(DATA+'ta/backtest.json'), jget('review.json')]);
+  if (rv.status==='fulfilled'){ S.review=rv.value; renderReview(); }
   if (tb.status==='fulfilled'){ S.tabt=tb.value; renderTA(); }
   if (b.status==='fulfilled'){ S.bt=b.value; renderBacktest(); } if (p.status==='fulfilled'){ S.pat=p.value; renderPatterns(); }
 }

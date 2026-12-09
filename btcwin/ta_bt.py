@@ -195,7 +195,8 @@ def settle(tr, y):
 # --------------------------------------------------------------------------- walk-forward
 
 def _midnight_after(ts):
-    return learner.et_midnight(ts) + 86400
+    # +26h then snap to ET midnight: correct on 23h/25h DST days too (a plain +86400 drifts by an hour in March/November)
+    return learner.et_midnight(learner.et_midnight(ts) + 26 * 3600)
 
 
 def walk_forward(rows, train_days=TRAIN_DAYS, log=print):

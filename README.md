@@ -241,6 +241,20 @@ Fibonacci retracement (38.2/50/61.8 % of the last swing), swing support/resistan
 * Result on 2026-12-02: only **ATR breakout** passed the rule; it and the ensemble (which lost in the backtest - it is kept as the honest "learn everything" baseline) are forward-tested from 8:30 PM ET Dec 2 as `ta_atr_breakout` and `ta_ens`. Trend-following signals (MACD/EMA/SMA/VWAP trend, wedge, S/R break) never reached a 3c edge - their fitted effect was <= 0, i.e. the market price already contains them.
 * Forward plumbing: `ta_strategies.json` (frozen once started), `data:ta/models.json` (append-only nightly fits), `data:ta/start.json`, `data:ta/backtest.json`. Rows go into the same hash-chained `forward/trades.jsonl`. The original 5 strategies and `learn` are untouched.
 
+## 4c. Adversarial review (Dec 8, 2026) - what was checked and changed
+
+Full findings: the **ADVERSARIAL REVIEW** card in the app (`docs/review.json`); research: `python -m btcwin.review_research --db <db> --out research/review_2026-12-08.json`.
+
+* **Integrity:** the hash chain is intact and there are no duplicates. All 641 results, strikes and finals match Kalshi's official records. An independent re-implementation, cut off at the decision minute, reproduced all 2,351 frozen decisions exactly. Learn/TA trades only ever used settings fitted before the window opened.
+* **Fills/fees:** KXBTC15M is fee_type `quadratic`, multiplier 1, no maker fee. We round the fee up to the cent (Kalshi's 1-contract table / FCM accounts). Direct accounts are rounded to 1/100c, so our P&L is slightly conservative. The spread was always 1c. A **reality check** (`forward/realism.jsonl`, a separate append-only file; `trades.jsonl` is never edited) re-prices every trade at the ask one minute later and with the exact fee.
+* **Fixes:**
+  - A failed or empty data fetch now defers the window (retried for up to 48 h) instead of logging a permanent `no_quote`/`no_data`.
+  - Coverage counts the windows Kalshi actually listed. Its Thursday 3-5 AM ET maintenance is not a gap.
+  - TA day stepping is now DST-safe.
+  - A **RECORDER HEALTH** watchdog in the app uses run history in `meta.json` and `summary.health`, and turns red when data is more than 45 min old.
+* **Scheduling, corrected:** GitHub's schedule *does* fire on this repo, but only every ~6-13 h (14 runs Dec 3-8). The box poller only runs while the box is awake, and it was gone from Dec 3 evening until it was restarted on Dec 8. Results back-fill, so no window was lost, but the app lagged.
+* **New strategies:** none. Three ideas were declared in advance (an abstaining learner, a market-anchored calibration, a volatility-regime filter). All three failed the 72-day walk-forward test (it needs a positive net in discovery and in the last 21 days, at both fills).
+
 ## 5. Limits, quirks & honesty
 
 * **15-minute BTC direction is close to a coin flip.** Across ~33,000 settled windows the up-rate is

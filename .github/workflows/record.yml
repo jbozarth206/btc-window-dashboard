@@ -3,7 +3,7 @@ name: record
 # Paper-trading data collector for the BTC window PWA. Public data only - no secrets, no orders.
 #   tick  (every run, ~1 min):  forward paper-test log + current-window snapshot  -> data branch
 #   daily (first run after midnight ET; DB cached between days): history, 30-day backtest, learner retune, TA model fit -> data branch
-# GitHub's `schedule` event has been unreliable on this repo (0 scheduled runs over many hours).
+# GitHub's `schedule` event is unreliable on this repo (fired only every ~6-13 h in Dec 2026).
 # A persistent cron/loop on the project box also dispatches this workflow every ~10 minutes.
 on:
   schedule:
