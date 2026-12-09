@@ -256,7 +256,7 @@ def chain(rows, new):
 
 
 def live_capture(out, sp, active, now):
-    """Observational only: store the live quotes of the event whose decision time passed <= 10 min ago, once. Never used to choose or price a trade."""
+    """Observational only: store the live quotes of the event whose decision time passed <= 15 min ago, once. Never used to choose or price a trade."""
     p = Path(out) / "hourly" / "live.jsonl"
     seen = {r["c"] for r in read_rows(p)}
     start = min(active.values()) if active else None
@@ -264,7 +264,7 @@ def live_capture(out, sp, active, now):
         return
     for c in ((int(now) + OFFSET) // 3600 * 3600, (int(now) + OFFSET) // 3600 * 3600 - 3600):   # event closing in 30 min .. just-passed decision
         d = c - OFFSET
-        if c in seen or d < start or not (0 <= now - d <= 600):
+        if c in seen or d < start or not (0 <= now - d <= 900):
             continue
         ms = list_event(c)
         if not ms:
