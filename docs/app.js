@@ -8,7 +8,7 @@ const DATA = (window.DATA_BASE || `https://raw.githubusercontent.com/${REPO}/dat
 const $ = id => document.getElementById(id);
 const C = {teal:'#3ee6c9', green:'#37d98c', red:'#ff4d5e', amber:'#ffb224', text:'#e9eef3', muted:'#7b8794', dim:'#56606b', line:'#242b33', blue:'#6aa8ff', purple:'#c58bff'};
 const FONT = 'ui-monospace,"SF Mono",Menlo,Consolas,"DejaVu Sans Mono",monospace';
-const S = {review:null, tabt:null, fwd:null, cur:null, recent:null, bt:null, pat:null, candles:{}, ticks:[], feeds:{}, live:null};
+const S = {swing:null, review:null, tabt:null, fwd:null, cur:null, recent:null, bt:null, pat:null, candles:{}, ticks:[], feeds:{}, live:null};
 
 /* ---------------- formatting ---------------- */
 const pad = n => String(n).padStart(2,'0');
@@ -205,6 +205,21 @@ function renderReview(){
   $('tbl-rv').innerHTML = '<tr><th>RULE</th><th>TRADES</th><th>NET</th><th>1 MIN LATER</th><th>LAST 21D</th><th>PASS</th></tr>' + t.rows.map(r=>`<tr class="${r.candidate?'pick':'ctl'}"><td>${r.id}</td><td>${nf(r.trades)}</td><td class="${r.net>=0?'up':'down'}">${smoney(r.net)}</td><td class="${r.net1>=0?'up':'down'}">${smoney(r.net1)}</td><td class="${r.hold>=0?'up':'down'}">${smoney(r.hold)}</td><td>${r.candidate?(r.passes?'yes':'no'):'—'}</td></tr>`).join('');
   $('rv-note').textContent = t.note;
 }
+function renderSwing(){
+  const R = S.swing; if (!R) return;
+  $('swing').style.display='';
+  $('sw-when').textContent = `${R.oos_from} → ${R.oos_to}`;
+  $('sw-verdict').innerHTML = `<b>Bottom line:</b> ${R.verdict}`;
+  const c = v => v>=0?'up':'down';
+  $('tbl-sw').innerHTML = '<tr><th>IDEA</th><th>TRADES<br>HIT</th><th>WIN / LOSS<br>AVG</th><th>NET<br>+1 MIN</th><th>LAST 21D</th><th>$100<br>KELLY</th><th>PASS</th></tr>' +
+    R.rows.map(r=>`<tr class="${r.passes?'pick':''}"><td>${r.name.replace(/_/g," ")}</td><td>${nf(r.trades)}${r.trades?'<br><span class="mut sm">'+pct(r.hit,0)+' (need '+pct(r.be,0)+')</span>':''}</td>`+
+      `<td>${r.trades?'+'+(r.avg_win*100).toFixed(0)+'¢<br><span class="mut sm">−'+(r.avg_loss*100).toFixed(0)+'¢</span>':'—'}</td>`+
+      `<td class="${c(r.net)}">${r.trades?smoney(r.net):'—'}<br><span class="mut sm ${c(r.net1)}">${r.trades?smoney(r.net1):''}</span></td>`+
+      `<td class="${c(r.hold)}">${r.hold_n?smoney(r.hold):'—'}<br><span class="mut sm">${r.hold_n?r.hold_n+' tr':''}</span></td>`+
+      `<td class="${c(r.kelly-100)}">${r.trades?'$'+r.kelly.toFixed(0):'—'}</td><td>${r.passes?'yes':'no'}</td></tr>`).join('');
+  $('sw-note').textContent = R.note;
+  $('sw-info').innerHTML = R.rows.map(r=>`<p><b>${r.name}.</b> ${r.info}</p>`).join('');
+}
 const ciTxt = c => c ? `${cts(c[0]*100)}…${cts(c[1]*100)}` : '—';
 function renderTA(){
   const f = S.fwd, T = f && f.ta, R = S.tabt;
@@ -342,6 +357,7 @@ async function loadFast(){ // every ~60s: small files
 async function loadSlow(){ // history + backtest change daily
   const [b,p,tb,rv] = await Promise.allSettled([jget(DATA+'backtest/summary.json'), jget(DATA+'history/patterns.json'), jget(DATA+'ta/backtest.json'), jget('review.json')]);
   if (rv.status==='fulfilled'){ S.review=rv.value; renderReview(); }
+  try { S.swing = await jget('swing.json'); renderSwing(); } catch(e) {}
   if (tb.status==='fulfilled'){ S.tabt=tb.value; renderTA(); }
   if (b.status==='fulfilled'){ S.bt=b.value; renderBacktest(); } if (p.status==='fulfilled'){ S.pat=p.value; renderPatterns(); }
 }

@@ -1,0 +1,194 @@
+{
+ "oos_from": "2026-09-28",
+ "oos_to": "2026-12-08",
+ "verdict": "None of the 9 pre-registered bigger-payoff ideas made money out of sample after fees, so nothing new was added to the forward test. Cheap contracts win big when they win, but they win slightly less often than their price implies: the market already prices the swing. The quarter-Kelly $100 bankroll ended below $100 for every idea that traded (as low as about $8). Every Kelly bet came from the walk-forward rules, using only information available before each trade.",
+ "rows": [
+  {
+   "name": "I1 longshot_dist5",
+   "info": "15-min BTC, minute 5: buy the cheap side (5-45¢) when the distance model says it's at least 5¢ underpriced. Hold to the end.",
+   "trades": 1378,
+   "hit": 0.2714,
+   "be": 0.2756,
+   "avg_win": 0.6925,
+   "avg_loss": 0.2634,
+   "net": -5.52,
+   "net1": -5.78,
+   "hold": 9.98,
+   "hold_n": 354,
+   "kelly": 56.26,
+   "passes": false,
+   "ci95": [
+    -0.027,
+    0.019
+   ],
+   "max_dd": -29.26,
+   "streak": 21
+  },
+  {
+   "name": "I2 fav_vs_longshot",
+   "info": "Reverse test of the 'longshots are overpriced' idea: when one side is 5-20¢, buy the favourite. No model.",
+   "trades": 1694,
+   "hit": 0.8672,
+   "be": 0.8794,
+   "avg_win": 0.1181,
+   "avg_loss": 0.8612,
+   "net": -20.34,
+   "net1": -18.89,
+   "hold": -12.93,
+   "hold_n": 471,
+   "kelly": 25.02,
+   "passes": false,
+   "ci95": [
+    -0.0279,
+    0.0039
+   ],
+   "max_dd": -31.02,
+   "streak": 4
+  },
+  {
+   "name": "I3 early_mom2",
+   "info": "Minute 2, prices near 50¢ (about a 2x payoff): buy the side BTC is already moving toward if the model sees a 5¢+ edge.",
+   "trades": 302,
+   "hit": 0.4934,
+   "be": 0.5252,
+   "avg_win": 0.4701,
+   "avg_loss": 0.5199,
+   "net": -9.5,
+   "net1": -8.93,
+   "hold": 1.72,
+   "hold_n": 86,
+   "kelly": 28.93,
+   "passes": false,
+   "ci95": [
+    -0.0877,
+    0.0248
+   ],
+   "max_dd": -15.58,
+   "streak": 10
+  },
+  {
+   "name": "I4 early_cal2",
+   "info": "Minute 2, a nightly-fitted blend of the market price and the distance model. It sits out unless it beat the market last week, and it sat out 63 of 72 days.",
+   "trades": 0,
+   "hit": null,
+   "be": null,
+   "avg_win": 0,
+   "avg_loss": 0,
+   "net": 0.0,
+   "net1": 0.0,
+   "hold": 0.0,
+   "hold_n": 0,
+   "kelly": 100.0,
+   "passes": false,
+   "ci95": null,
+   "max_dd": null,
+   "streak": null
+  },
+  {
+   "name": "I5 fade_spike",
+   "info": "When one side jumps to 80¢+ by minutes 3-6, buy the other side cheaply (5-25¢), betting on a reversal.",
+   "trades": 3083,
+   "hit": 0.1583,
+   "be": 0.1778,
+   "avg_win": 0.8121,
+   "avg_loss": 0.1756,
+   "net": -59.43,
+   "net1": -57.92,
+   "hold": -4.75,
+   "hold_n": 883,
+   "kelly": 11.27,
+   "passes": false,
+   "ci95": [
+    -0.0321,
+    -0.0065
+   ],
+   "max_dd": -64.71,
+   "streak": 38
+  },
+  {
+   "name": "I6 swing_early",
+   "info": "I3's entry, then sell early: take profit at +15¢, stop out at -20¢. Fees are charged on both trades.",
+   "trades": 302,
+   "hit": 0.4768,
+   "be": 0.6036,
+   "avg_win": 0.1893,
+   "avg_loss": 0.2883,
+   "net": -18.28,
+   "net1": -13.92,
+   "hold": -2.83,
+   "hold_n": 86,
+   "kelly": 31.47,
+   "passes": false,
+   "ci95": [
+    -0.0883,
+    -0.0328
+   ],
+   "max_dd": -18.87,
+   "streak": 7
+  },
+  {
+   "name": "I7 longshot_double",
+   "info": "I1's entry, then sell as soon as the contract doubles.",
+   "trades": 1378,
+   "hit": 0.3868,
+   "be": 0.4284,
+   "avg_win": 0.3598,
+   "avg_loss": 0.2697,
+   "net": -36.08,
+   "net1": -21.64,
+   "hold": -1.46,
+   "hold_n": 354,
+   "kelly": 11.55,
+   "passes": false,
+   "ci95": [
+    -0.0436,
+    -0.0088
+   ],
+   "max_dd": -38.51,
+   "streak": 14
+  },
+  {
+   "name": "I8 btcd_hourly",
+   "info": "Hourly BTC price-level markets (KXBTCD), 30 min before the close: buy the cheap side (5-45¢) when a volatility model sees a 5¢+ edge.",
+   "trades": 729,
+   "hit": 0.1715,
+   "be": 0.2037,
+   "avg_win": 0.7707,
+   "avg_loss": 0.1972,
+   "net": -22.74,
+   "net1": -25.54,
+   "hold": -13.82,
+   "hold_n": 246,
+   "kelly": 8.39,
+   "passes": false,
+   "ci95": [
+    -0.0583,
+    -0.0041
+   ],
+   "max_dd": -29.22,
+   "streak": 21
+  },
+  {
+   "name": "I9 eth15m_longshot",
+   "info": "I1's rule on ETH 15-minute markets.",
+   "trades": 1589,
+   "hit": 0.2517,
+   "be": 0.2665,
+   "avg_win": 0.7037,
+   "avg_loss": 0.2557,
+   "net": -22.52,
+   "net1": -27.33,
+   "hold": -8.17,
+   "hold_n": 533,
+   "kelly": 7.87,
+   "passes": false,
+   "ci95": [
+    -0.0352,
+    0.0069
+   ],
+   "max_dd": -23.4,
+   "streak": 19
+  }
+ ],
+ "note": "Out-of-sample walk-forward 2026-09-28 → 2026-12-08; last 21 days (from 2026-11-18) = holdout. Exact Kalshi taker fees on every trade, 1 contract. 'Hit' shows the win rate and, in brackets, the win rate needed to break even. NET is at the logged fill; the line under it is the fill one minute later. Pass = positive before and during the holdout at both fills (rules written down before testing). 9 ideas tested: Bonferroni z=2.77, and none came close. KXBTCD data starts Oct 9 (older markets are archived), so I8 covers fewer days. Exploratory, NOT tested in advance: in KXBTCD, 30 minutes before the close, 'above' contracts priced 20-40¢ settled YES less often than their price implied. That pattern pays small wins, not big swings, and could only count as evidence after a fresh pre-registered forward test."
+}

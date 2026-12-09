@@ -255,6 +255,12 @@ Full findings: the **ADVERSARIAL REVIEW** card in the app (`docs/review.json`); 
 * **Scheduling, corrected:** GitHub's schedule *does* fire on this repo, but only every ~6-13 h (14 runs Dec 3-8). The box poller only runs while the box is awake, and it was gone from Dec 3 evening until it was restarted on Dec 8. Results back-fill, so no window was lost, but the app lagged.
 * **New strategies:** none. Three ideas were declared in advance (an abstaining learner, a market-anchored calibration, a volatility-regime filter). All three failed the 72-day walk-forward test (it needs a positive net in discovery and in the last 21 days, at both fills).
 
+## 4d. Bigger-payoff ideas (Dec 9, 2026) - pre-registered, none passed
+
+`research/swing_preregistration_2026-12-09.md` lists 9 ideas, written and committed (c793e65) before any of them was tested: longshot buys, the reverse favourite bet, early-minute entries, fading spikes, selling before settlement (fees on both trades), KXBTCD hourly price levels, and KXETH15M. The quarter-Kelly $100 bankroll was reported for each.
+Run with `python -m btcwin.swing_research --btc <db> --eth <db> --btcd <db> --out research/swing_2026-12-09.json` (fetcher: public Kalshi and Coinbase data only).
+None was positive both before and during the 21-day holdout at both fill assumptions, so **no new forward strategies were added**. Results are in the app's BIGGER-PAYOFF card (`docs/swing.json`).
+
 ## 5. Limits, quirks & honesty
 
 * **15-minute BTC direction is close to a coin flip.** Across ~33,000 settled windows the up-rate is

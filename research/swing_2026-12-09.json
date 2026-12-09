@@ -1,0 +1,1103 @@
+{
+ "generated_ts": 1796812481,
+ "paper_only": true,
+ "oos_from": "2026-09-28",
+ "oos_to": "2026-12-08",
+ "holdout_from": "2026-11-18",
+ "btc_windows": 6835,
+ "eth_windows": 6379,
+ "cal_abstain_days": 63,
+ "cal_days": 72,
+ "table": [
+  {
+   "id": "I1 longshot_dist5",
+   "all": {
+    "logged": {
+     "trades": 1378,
+     "hit": 0.2714,
+     "net": -5.52,
+     "avg": -0.004,
+     "ci95": [
+      -0.027,
+      0.019
+     ],
+     "ci_bonf": [
+      -0.0366,
+      0.0286
+     ],
+     "avg_win": 0.6925,
+     "avg_loss": 0.2634,
+     "breakeven_hit": 0.2756,
+     "max_dd": -29.26,
+     "longest_losing_streak": 21
+    },
+    "plus1": {
+     "trades": 1378,
+     "hit": 0.2714,
+     "net": -5.78,
+     "avg": -0.0042,
+     "ci95": [
+      -0.0262,
+      0.0178
+     ],
+     "ci_bonf": [
+      -0.0353,
+      0.0269
+     ],
+     "avg_win": 0.6417,
+     "avg_loss": 0.2448,
+     "breakeven_hit": 0.2761,
+     "max_dd": -30.57,
+     "longest_losing_streak": 21
+    }
+   },
+   "discovery": {
+    "logged": {
+     "trades": 1024,
+     "hit": 0.2607,
+     "net": -15.5,
+     "avg": -0.0151,
+     "ci95": [
+      -0.0416,
+      0.0113
+     ],
+     "ci_bonf": [
+      -0.0525,
+      0.0222
+     ],
+     "avg_win": 0.6919,
+     "avg_loss": 0.2645,
+     "breakeven_hit": 0.2766,
+     "max_dd": -29.26,
+     "longest_losing_streak": 21
+    },
+    "plus1": {
+     "trades": 1024,
+     "hit": 0.2607,
+     "net": -16.38,
+     "avg": -0.016,
+     "ci95": [
+      -0.0414,
+      0.0094
+     ],
+     "ci_bonf": [
+      -0.0519,
+      0.0199
+     ],
+     "avg_win": 0.6412,
+     "avg_loss": 0.2478,
+     "breakeven_hit": 0.2787,
+     "max_dd": -30.57,
+     "longest_losing_streak": 21
+    }
+   },
+   "holdout": {
+    "logged": {
+     "trades": 354,
+     "hit": 0.3023,
+     "net": 9.98,
+     "avg": 0.0282,
+     "ci95": [
+      -0.0186,
+      0.075
+     ],
+     "ci_bonf": [
+      -0.038,
+      0.0943
+     ],
+     "avg_win": 0.694,
+     "avg_loss": 0.2602,
+     "breakeven_hit": 0.2727,
+     "max_dd": -6.39,
+     "longest_losing_streak": 11
+    },
+    "plus1": {
+     "trades": 354,
+     "hit": 0.3023,
+     "net": 10.6,
+     "avg": 0.0299,
+     "ci95": [
+      -0.0142,
+      0.0741
+     ],
+     "ci_bonf": [
+      -0.0324,
+      0.0923
+     ],
+     "avg_win": 0.6429,
+     "avg_loss": 0.2356,
+     "breakeven_hit": 0.2682,
+     "max_dd": -6.63,
+     "longest_losing_streak": 11
+    }
+   },
+   "kelly_100": {
+    "final": 56.26,
+    "max_dd": -200.56
+   },
+   "avg_entry": 0.262,
+   "first_trade": "2026-09-28",
+   "passes": false,
+   "bonf_positive": false
+  },
+  {
+   "id": "I2 fav_vs_longshot",
+   "all": {
+    "logged": {
+     "trades": 1694,
+     "hit": 0.8672,
+     "net": -20.34,
+     "avg": -0.012,
+     "ci95": [
+      -0.0279,
+      0.0039
+     ],
+     "ci_bonf": [
+      -0.0345,
+      0.0105
+     ],
+     "avg_win": 0.1181,
+     "avg_loss": 0.8612,
+     "breakeven_hit": 0.8794,
+     "max_dd": -31.02,
+     "longest_losing_streak": 4
+    },
+    "plus1": {
+     "trades": 1694,
+     "hit": 0.8672,
+     "net": -18.89,
+     "avg": -0.0111,
+     "ci95": [
+      -0.0266,
+      0.0043
+     ],
+     "ci_bonf": [
+      -0.0331,
+      0.0108
+     ],
+     "avg_win": 0.1126,
+     "avg_loss": 0.8192,
+     "breakeven_hit": 0.8791,
+     "max_dd": -28.02,
+     "longest_losing_streak": 4
+    }
+   },
+   "discovery": {
+    "logged": {
+     "trades": 1223,
+     "hit": 0.8733,
+     "net": -7.42,
+     "avg": -0.0061,
+     "ci95": [
+      -0.0244,
+      0.0123
+     ],
+     "ci_bonf": [
+      -0.032,
+      0.0199
+     ],
+     "avg_win": 0.1178,
+     "avg_loss": 0.8599,
+     "breakeven_hit": 0.8795,
+     "max_dd": -15.77,
+     "longest_losing_streak": 4
+    },
+    "plus1": {
+     "trades": 1223,
+     "hit": 0.8733,
+     "net": -8.17,
+     "avg": -0.0067,
+     "ci95": [
+      -0.0246,
+      0.0112
+     ],
+     "ci_bonf": [
+      -0.032,
+      0.0186
+     ],
+     "avg_win": 0.1116,
+     "avg_loss": 0.8216,
+     "breakeven_hit": 0.8804,
+     "max_dd": -16.11,
+     "longest_losing_streak": 4
+    }
+   },
+   "holdout": {
+    "logged": {
+     "trades": 471,
+     "hit": 0.8514,
+     "net": -12.93,
+     "avg": -0.0274,
+     "ci95": [
+      -0.0592,
+      0.0043
+     ],
+     "ci_bonf": [
+      -0.0724,
+      0.0175
+     ],
+     "avg_win": 0.1186,
+     "avg_loss": 0.8643,
+     "breakeven_hit": 0.8793,
+     "max_dd": -18.28,
+     "longest_losing_streak": 3
+    },
+    "plus1": {
+     "trades": 471,
+     "hit": 0.8514,
+     "net": -10.71,
+     "avg": -0.0227,
+     "ci95": [
+      -0.0535,
+      0.008
+     ],
+     "ci_bonf": [
+      -0.0662,
+      0.0207
+     ],
+     "avg_win": 0.1154,
+     "avg_loss": 0.8139,
+     "breakeven_hit": 0.8759,
+     "max_dd": -16.36,
+     "longest_losing_streak": 3
+    }
+   },
+   "kelly_100": {
+    "final": 25.02,
+    "max_dd": -94.37
+   },
+   "avg_entry": 0.871,
+   "first_trade": "2026-09-28",
+   "passes": false,
+   "bonf_positive": false
+  },
+  {
+   "id": "I3 early_mom2",
+   "all": {
+    "logged": {
+     "trades": 302,
+     "hit": 0.4934,
+     "net": -9.5,
+     "avg": -0.0315,
+     "ci95": [
+      -0.0877,
+      0.0248
+     ],
+     "ci_bonf": [
+      -0.111,
+      0.0481
+     ],
+     "avg_win": 0.4701,
+     "avg_loss": 0.5199,
+     "breakeven_hit": 0.5252,
+     "max_dd": -15.58,
+     "longest_losing_streak": 10
+    },
+    "plus1": {
+     "trades": 302,
+     "hit": 0.4934,
+     "net": -8.93,
+     "avg": -0.0296,
+     "ci95": [
+      -0.0835,
+      0.0244
+     ],
+     "ci_bonf": [
+      -0.1058,
+      0.0467
+     ],
+     "avg_win": 0.4377,
+     "avg_loss": 0.4846,
+     "breakeven_hit": 0.5255,
+     "max_dd": -14.02,
+     "longest_losing_streak": 10
+    }
+   },
+   "discovery": {
+    "logged": {
+     "trades": 216,
+     "hit": 0.4722,
+     "net": -11.22,
+     "avg": -0.0519,
+     "ci95": [
+      -0.1179,
+      0.014
+     ],
+     "ci_bonf": [
+      -0.1451,
+      0.0412
+     ],
+     "avg_win": 0.4661,
+     "avg_loss": 0.5155,
+     "breakeven_hit": 0.5251,
+     "max_dd": -15.58,
+     "longest_losing_streak": 10
+    },
+    "plus1": {
+     "trades": 216,
+     "hit": 0.4722,
+     "net": -8.36,
+     "avg": -0.0387,
+     "ci95": [
+      -0.1007,
+      0.0232
+     ],
+     "ci_bonf": [
+      -0.1262,
+      0.0488
+     ],
+     "avg_win": 0.4342,
+     "avg_loss": 0.4618,
+     "breakeven_hit": 0.5154,
+     "max_dd": -14.02,
+     "longest_losing_streak": 10
+    }
+   },
+   "holdout": {
+    "logged": {
+     "trades": 86,
+     "hit": 0.5465,
+     "net": 1.72,
+     "avg": 0.02,
+     "ci95": [
+      -0.0877,
+      0.1276
+     ],
+     "ci_bonf": [
+      -0.1322,
+      0.1721
+     ],
+     "avg_win": 0.4788,
+     "avg_loss": 0.533,
+     "breakeven_hit": 0.5268,
+     "max_dd": -4.16,
+     "longest_losing_streak": 4
+    },
+    "plus1": {
+     "trades": 86,
+     "hit": 0.5465,
+     "net": -0.57,
+     "avg": -0.0067,
+     "ci95": [
+      -0.1152,
+      0.1019
+     ],
+     "ci_bonf": [
+      -0.1601,
+      0.1468
+     ],
+     "avg_win": 0.4453,
+     "avg_loss": 0.5513,
+     "breakeven_hit": 0.5532,
+     "max_dd": -3.73,
+     "longest_losing_streak": 4
+    }
+   },
+   "kelly_100": {
+    "final": 28.93,
+    "max_dd": -86.96
+   },
+   "avg_entry": 0.508,
+   "first_trade": "2026-09-28",
+   "passes": false,
+   "bonf_positive": false
+  },
+  {
+   "id": "I4 early_cal2",
+   "all": {
+    "logged": {
+     "trades": 0,
+     "net": 0.0
+    },
+    "plus1": {
+     "trades": 0,
+     "net": 0.0
+    }
+   },
+   "discovery": {
+    "logged": {
+     "trades": 0,
+     "net": 0.0
+    },
+    "plus1": {
+     "trades": 0,
+     "net": 0.0
+    }
+   },
+   "holdout": {
+    "logged": {
+     "trades": 0,
+     "net": 0.0
+    },
+    "plus1": {
+     "trades": 0,
+     "net": 0.0
+    }
+   },
+   "kelly_100": {
+    "final": 100.0,
+    "max_dd": 0.0
+   },
+   "avg_entry": 0.0,
+   "first_trade": null,
+   "passes": false,
+   "bonf_positive": false
+  },
+  {
+   "id": "I5 fade_spike",
+   "all": {
+    "logged": {
+     "trades": 3083,
+     "hit": 0.1583,
+     "net": -59.43,
+     "avg": -0.0193,
+     "ci95": [
+      -0.0321,
+      -0.0065
+     ],
+     "ci_bonf": [
+      -0.0374,
+      -0.0012
+     ],
+     "avg_win": 0.8121,
+     "avg_loss": 0.1756,
+     "breakeven_hit": 0.1778,
+     "max_dd": -64.71,
+     "longest_losing_streak": 38
+    },
+    "plus1": {
+     "trades": 3083,
+     "hit": 0.1583,
+     "net": -57.92,
+     "avg": -0.0188,
+     "ci95": [
+      -0.0313,
+      -0.0062
+     ],
+     "ci_bonf": [
+      -0.0365,
+      -0.001
+     ],
+     "avg_win": 0.7766,
+     "avg_loss": 0.1684,
+     "breakeven_hit": 0.1782,
+     "max_dd": -63.74,
+     "longest_losing_streak": 38
+    }
+   },
+   "discovery": {
+    "logged": {
+     "trades": 2200,
+     "hit": 0.1536,
+     "net": -54.68,
+     "avg": -0.0249,
+     "ci95": [
+      -0.0398,
+      -0.0099
+     ],
+     "ci_bonf": [
+      -0.046,
+      -0.0037
+     ],
+     "avg_win": 0.8112,
+     "avg_loss": 0.1766,
+     "breakeven_hit": 0.1788,
+     "max_dd": -58.01,
+     "longest_losing_streak": 38
+    },
+    "plus1": {
+     "trades": 2200,
+     "hit": 0.1536,
+     "net": -49.82,
+     "avg": -0.0226,
+     "ci95": [
+      -0.0374,
+      -0.0079
+     ],
+     "ci_bonf": [
+      -0.0435,
+      -0.0018
+     ],
+     "avg_win": 0.7809,
+     "avg_loss": 0.1685,
+     "breakeven_hit": 0.1775,
+     "max_dd": -53.02,
+     "longest_losing_streak": 38
+    }
+   },
+   "holdout": {
+    "logged": {
+     "trades": 883,
+     "hit": 0.1699,
+     "net": -4.75,
+     "avg": -0.0054,
+     "ci95": [
+      -0.03,
+      0.0192
+     ],
+     "ci_bonf": [
+      -0.0401,
+      0.0294
+     ],
+     "avg_win": 0.8139,
+     "avg_loss": 0.173,
+     "breakeven_hit": 0.1753,
+     "max_dd": -17.39,
+     "longest_losing_streak": 26
+    },
+    "plus1": {
+     "trades": 883,
+     "hit": 0.1699,
+     "net": -8.1,
+     "avg": -0.0092,
+     "ci95": [
+      -0.0331,
+      0.0148
+     ],
+     "ci_bonf": [
+      -0.043,
+      0.0247
+     ],
+     "avg_win": 0.7668,
+     "avg_loss": 0.168,
+     "breakeven_hit": 0.1797,
+     "max_dd": -19.71,
+     "longest_losing_streak": 26
+    }
+   },
+   "kelly_100": {
+    "final": 11.27,
+    "max_dd": -91.94
+   },
+   "avg_entry": 0.168,
+   "first_trade": "2026-09-28",
+   "passes": false,
+   "bonf_positive": false
+  },
+  {
+   "id": "I6 swing_early",
+   "all": {
+    "logged": {
+     "trades": 302,
+     "hit": 0.4768,
+     "net": -18.28,
+     "avg": -0.0605,
+     "ci95": [
+      -0.0883,
+      -0.0328
+     ],
+     "ci_bonf": [
+      -0.0998,
+      -0.0213
+     ],
+     "avg_win": 0.1893,
+     "avg_loss": 0.2883,
+     "breakeven_hit": 0.6036,
+     "max_dd": -18.87,
+     "longest_losing_streak": 7
+    },
+    "plus1": {
+     "trades": 302,
+     "hit": 0.4437,
+     "net": -13.92,
+     "avg": -0.0461,
+     "ci95": [
+      -0.0742,
+      -0.0179
+     ],
+     "ci_bonf": [
+      -0.0859,
+      -0.0063
+     ],
+     "avg_win": 0.1869,
+     "avg_loss": 0.2319,
+     "breakeven_hit": 0.5537,
+     "max_dd": -14.48,
+     "longest_losing_streak": 9
+    }
+   },
+   "discovery": {
+    "logged": {
+     "trades": 216,
+     "hit": 0.4491,
+     "net": -15.45,
+     "avg": -0.0715,
+     "ci95": [
+      -0.1042,
+      -0.0389
+     ],
+     "ci_bonf": [
+      -0.1176,
+      -0.0254
+     ],
+     "avg_win": 0.1907,
+     "avg_loss": 0.2852,
+     "breakeven_hit": 0.5994,
+     "max_dd": -16.02,
+     "longest_losing_streak": 7
+    },
+    "plus1": {
+     "trades": 216,
+     "hit": 0.4537,
+     "net": -9.57,
+     "avg": -0.0443,
+     "ci95": [
+      -0.0768,
+      -0.0118
+     ],
+     "ci_bonf": [
+      -0.0902,
+      0.0016
+     ],
+     "avg_win": 0.1812,
+     "avg_loss": 0.2315,
+     "breakeven_hit": 0.561,
+     "max_dd": -10.13,
+     "longest_losing_streak": 9
+    }
+   },
+   "holdout": {
+    "logged": {
+     "trades": 86,
+     "hit": 0.5465,
+     "net": -2.83,
+     "avg": -0.0329,
+     "ci95": [
+      -0.0857,
+      0.0198
+     ],
+     "ci_bonf": [
+      -0.1074,
+      0.0416
+     ],
+     "avg_win": 0.1866,
+     "avg_loss": 0.2975,
+     "breakeven_hit": 0.6146,
+     "max_dd": -3.0,
+     "longest_losing_streak": 4
+    },
+    "plus1": {
+     "trades": 86,
+     "hit": 0.4186,
+     "net": -4.35,
+     "avg": -0.0505,
+     "ci95": [
+      -0.1066,
+      0.0055
+     ],
+     "ci_bonf": [
+      -0.1298,
+      0.0287
+     ],
+     "avg_win": 0.2025,
+     "avg_loss": 0.2327,
+     "breakeven_hit": 0.5347,
+     "max_dd": -4.35,
+     "longest_losing_streak": 6
+    }
+   },
+   "kelly_100": {
+    "final": 31.47,
+    "max_dd": -73.41
+   },
+   "avg_entry": 0.508,
+   "first_trade": "2026-09-28",
+   "passes": false,
+   "bonf_positive": false
+  },
+  {
+   "id": "I7 longshot_double",
+   "all": {
+    "logged": {
+     "trades": 1378,
+     "hit": 0.3868,
+     "net": -36.08,
+     "avg": -0.0262,
+     "ci95": [
+      -0.0436,
+      -0.0088
+     ],
+     "ci_bonf": [
+      -0.0507,
+      -0.0016
+     ],
+     "avg_win": 0.3598,
+     "avg_loss": 0.2697,
+     "breakeven_hit": 0.4284,
+     "max_dd": -38.51,
+     "longest_losing_streak": 14
+    },
+    "plus1": {
+     "trades": 1378,
+     "hit": 0.3367,
+     "net": -21.64,
+     "avg": -0.0157,
+     "ci95": [
+      -0.0337,
+      0.0023
+     ],
+     "ci_bonf": [
+      -0.0411,
+      0.0097
+     ],
+     "avg_win": 0.4002,
+     "avg_loss": 0.2268,
+     "breakeven_hit": 0.3618,
+     "max_dd": -29.08,
+     "longest_losing_streak": 17
+    }
+   },
+   "discovery": {
+    "logged": {
+     "trades": 1024,
+     "hit": 0.373,
+     "net": -34.62,
+     "avg": -0.0338,
+     "ci95": [
+      -0.0539,
+      -0.0137
+     ],
+     "ci_bonf": [
+      -0.0622,
+      -0.0054
+     ],
+     "avg_win": 0.3632,
+     "avg_loss": 0.27,
+     "breakeven_hit": 0.4264,
+     "max_dd": -36.2,
+     "longest_losing_streak": 14
+    },
+    "plus1": {
+     "trades": 1024,
+     "hit": 0.3242,
+     "net": -25.38,
+     "avg": -0.0248,
+     "ci95": [
+      -0.0457,
+      -0.0039
+     ],
+     "ci_bonf": [
+      -0.0543,
+      0.0047
+     ],
+     "avg_win": 0.405,
+     "avg_loss": 0.231,
+     "breakeven_hit": 0.3632,
+     "max_dd": -29.08,
+     "longest_losing_streak": 17
+    }
+   },
+   "holdout": {
+    "logged": {
+     "trades": 354,
+     "hit": 0.4266,
+     "net": -1.46,
+     "avg": -0.0041,
+     "ci95": [
+      -0.0385,
+      0.0303
+     ],
+     "ci_bonf": [
+      -0.0528,
+      0.0445
+     ],
+     "avg_win": 0.3512,
+     "avg_loss": 0.2685,
+     "breakeven_hit": 0.4332,
+     "max_dd": -8.05,
+     "longest_losing_streak": 11
+    },
+    "plus1": {
+     "trades": 354,
+     "hit": 0.3729,
+     "net": 3.74,
+     "avg": 0.0106,
+     "ci95": [
+      -0.0244,
+      0.0456
+     ],
+     "ci_bonf": [
+      -0.0389,
+      0.0601
+     ],
+     "avg_win": 0.388,
+     "avg_loss": 0.2139,
+     "breakeven_hit": 0.3553,
+     "max_dd": -9.1,
+     "longest_losing_streak": 11
+    }
+   },
+   "kelly_100": {
+    "final": 11.55,
+    "max_dd": -105.54
+   },
+   "avg_entry": 0.262,
+   "first_trade": "2026-09-28",
+   "passes": false,
+   "bonf_positive": false
+  },
+  {
+   "id": "I8 btcd_hourly",
+   "all": {
+    "logged": {
+     "trades": 729,
+     "hit": 0.1715,
+     "net": -22.74,
+     "avg": -0.0312,
+     "ci95": [
+      -0.0583,
+      -0.0041
+     ],
+     "ci_bonf": [
+      -0.0695,
+      0.0071
+     ],
+     "avg_win": 0.7707,
+     "avg_loss": 0.1972,
+     "breakeven_hit": 0.2037,
+     "max_dd": -29.22,
+     "longest_losing_streak": 21
+    },
+    "plus1": {
+     "trades": 729,
+     "hit": 0.1715,
+     "net": -25.54,
+     "avg": -0.035,
+     "ci95": [
+      -0.0621,
+      -0.008
+     ],
+     "ci_bonf": [
+      -0.0732,
+      0.0032
+     ],
+     "avg_win": 0.7528,
+     "avg_loss": 0.1981,
+     "breakeven_hit": 0.2083,
+     "max_dd": -30.79,
+     "longest_losing_streak": 21
+    }
+   },
+   "discovery": {
+    "logged": {
+     "trades": 483,
+     "hit": 0.1863,
+     "net": -8.92,
+     "avg": -0.0185,
+     "ci95": [
+      -0.0528,
+      0.0158
+     ],
+     "ci_bonf": [
+      -0.067,
+      0.03
+     ],
+     "avg_win": 0.7655,
+     "avg_loss": 0.198,
+     "breakeven_hit": 0.2055,
+     "max_dd": -15.58,
+     "longest_losing_streak": 21
+    },
+    "plus1": {
+     "trades": 483,
+     "hit": 0.1863,
+     "net": -12.16,
+     "avg": -0.0252,
+     "ci95": [
+      -0.0592,
+      0.0089
+     ],
+     "ci_bonf": [
+      -0.0733,
+      0.023
+     ],
+     "avg_win": 0.7418,
+     "avg_loss": 0.2008,
+     "breakeven_hit": 0.213,
+     "max_dd": -17.6,
+     "longest_losing_streak": 21
+    }
+   },
+   "holdout": {
+    "logged": {
+     "trades": 246,
+     "hit": 0.1423,
+     "net": -13.82,
+     "avg": -0.0562,
+     "ci95": [
+      -0.1,
+      -0.0124
+     ],
+     "ci_bonf": [
+      -0.118,
+      0.0057
+     ],
+     "avg_win": 0.7842,
+     "avg_loss": 0.1956,
+     "breakeven_hit": 0.1996,
+     "max_dd": -14.27,
+     "longest_losing_streak": 19
+    },
+    "plus1": {
+     "trades": 246,
+     "hit": 0.1423,
+     "net": -13.38,
+     "avg": -0.0544,
+     "ci95": [
+      -0.0985,
+      -0.0103
+     ],
+     "ci_bonf": [
+      -0.1167,
+      0.0079
+     ],
+     "avg_win": 0.7811,
+     "avg_loss": 0.193,
+     "breakeven_hit": 0.1981,
+     "max_dd": -14.06,
+     "longest_losing_streak": 19
+    }
+   },
+   "kelly_100": {
+    "final": 8.39,
+    "max_dd": -241.96
+   },
+   "avg_entry": 0.192,
+   "first_trade": "2026-10-10",
+   "passes": false,
+   "bonf_positive": false
+  },
+  {
+   "id": "I9 eth15m_longshot",
+   "all": {
+    "logged": {
+     "trades": 1589,
+     "hit": 0.2517,
+     "net": -22.52,
+     "avg": -0.0142,
+     "ci95": [
+      -0.0352,
+      0.0069
+     ],
+     "ci_bonf": [
+      -0.0439,
+      0.0155
+     ],
+     "avg_win": 0.7037,
+     "avg_loss": 0.2557,
+     "breakeven_hit": 0.2665,
+     "max_dd": -23.4,
+     "longest_losing_streak": 19
+    },
+    "plus1": {
+     "trades": 1589,
+     "hit": 0.2517,
+     "net": -27.33,
+     "avg": -0.0172,
+     "ci95": [
+      -0.0373,
+      0.0029
+     ],
+     "ci_bonf": [
+      -0.0456,
+      0.0112
+     ],
+     "avg_win": 0.644,
+     "avg_loss": 0.2396,
+     "breakeven_hit": 0.2712,
+     "max_dd": -27.33,
+     "longest_losing_streak": 19
+    }
+   },
+   "discovery": {
+    "logged": {
+     "trades": 1056,
+     "hit": 0.2472,
+     "net": -14.35,
+     "avg": -0.0136,
+     "ci95": [
+      -0.0391,
+      0.012
+     ],
+     "ci_bonf": [
+      -0.0497,
+      0.0225
+     ],
+     "avg_win": 0.7053,
+     "avg_loss": 0.2496,
+     "breakeven_hit": 0.2614,
+     "max_dd": -22.52,
+     "longest_losing_streak": 19
+    },
+    "plus1": {
+     "trades": 1056,
+     "hit": 0.2472,
+     "net": -17.7,
+     "avg": -0.0168,
+     "ci95": [
+      -0.0411,
+      0.0076
+     ],
+     "ci_bonf": [
+      -0.0512,
+      0.0177
+     ],
+     "avg_win": 0.6441,
+     "avg_loss": 0.2337,
+     "breakeven_hit": 0.2663,
+     "max_dd": -24.65,
+     "longest_losing_streak": 19
+    }
+   },
+   "holdout": {
+    "logged": {
+     "trades": 533,
+     "hit": 0.2608,
+     "net": -8.17,
+     "avg": -0.0153,
+     "ci95": [
+      -0.0524,
+      0.0217
+     ],
+     "ci_bonf": [
+      -0.0677,
+      0.037
+     ],
+     "avg_win": 0.7005,
+     "avg_loss": 0.2679,
+     "breakeven_hit": 0.2766,
+     "max_dd": -12.48,
+     "longest_losing_streak": 15
+    },
+    "plus1": {
+     "trades": 533,
+     "hit": 0.2608,
+     "net": -9.62,
+     "avg": -0.0181,
+     "ci95": [
+      -0.0535,
+      0.0174
+     ],
+     "ci_bonf": [
+      -0.0681,
+      0.032
+     ],
+     "avg_win": 0.6438,
+     "avg_loss": 0.2516,
+     "breakeven_hit": 0.281,
+     "max_dd": -12.55,
+     "longest_losing_streak": 15
+    }
+   },
+   "kelly_100": {
+    "final": 7.87,
+    "max_dd": -128.44
+   },
+   "avg_entry": 0.253,
+   "first_trade": "2026-10-09",
+   "passes": false,
+   "bonf_positive": false
+  }
+ ],
+ "bonferroni": "9 ideas: a result is only convincing if its Bonferroni interval (z=2.77) is above zero."
+}
