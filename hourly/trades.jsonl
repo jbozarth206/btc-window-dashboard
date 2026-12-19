@@ -499,3 +499,5 @@
 {"c":1797674400,"cum":5.1049,"d":1797672600,"ev":"KXBTCD-26DEC1905","h":"e1d4b69f7380f622","logged":1797676001,"n_cand":0,"s":"hr_no2040_1pe","spot":46970.28,"status":"no_candidate","took":false}
 {"c":1797678000,"cum":4.2221,"d":1797676200,"ev":"KXBTCD-26DEC1906","h":"18479fd75c2c0bc7","logged":1797679326,"n_cand":0,"s":"hr_no2040","spot":46883.3,"status":"no_candidate","took":false}
 {"c":1797678000,"cum":5.1049,"d":1797676200,"ev":"KXBTCD-26DEC1906","h":"fb681401eab1ec58","logged":1797679326,"n_cand":0,"s":"hr_no2040_1pe","spot":46883.3,"status":"no_candidate","took":false}
+{"c":1797681600,"cum":4.2221,"d":1797679800,"ev":"KXBTCD-26DEC1907","h":"6715cbce6e36b6c1","logged":1797682961,"n_cand":0,"s":"hr_no2040","spot":47214.71,"status":"no_candidate","took":false}
+{"c":1797681600,"cum":5.1049,"d":1797679800,"ev":"KXBTCD-26DEC1907","h":"8f4c5ca544546b38","logged":1797682961,"n_cand":0,"s":"hr_no2040_1pe","spot":47214.71,"status":"no_candidate","took":false}
