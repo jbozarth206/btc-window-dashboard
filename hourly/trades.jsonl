@@ -1025,3 +1025,5 @@
 {"c":1798599600,"cum":-1.0453,"d":1798597800,"entry":0.61,"entry1":0.75,"ev":"KXBTCD-26DEC2922","fee":0.0167,"gross":0.39,"h":"f32434811b2b5492","logged":1798601111,"n_cand":2,"net":0.3733,"net1":0.2368,"res":"no","s":"hr_no2040_1pe","spot":48380.6,"status":"ok","strike":48399.99,"ticker":"KXBTCD-26DEC2922-T48399.99","took":true,"win":true,"yes_ask":0.4}
 {"c":1798603200,"cum":-2.1775,"d":1798601400,"ev":"KXBTCD-26DEC2923","h":"796ec6d1bc76a158","logged":1798604966,"n_cand":0,"s":"hr_no2040","spot":48194.43,"status":"no_candidate","took":false}
 {"c":1798603200,"cum":-1.0453,"d":1798601400,"ev":"KXBTCD-26DEC2923","h":"ce6f8d3a586ea9d0","logged":1798604966,"n_cand":0,"s":"hr_no2040_1pe","spot":48194.43,"status":"no_candidate","took":false}
+{"c":1798606800,"cum":-2.1775,"d":1798605000,"ev":"KXBTCD-26DEC3000","h":"04d107d04ce1a9a3","logged":1798608222,"n_cand":0,"s":"hr_no2040","spot":47950.35,"status":"no_candidate","took":false}
+{"c":1798606800,"cum":-1.0453,"d":1798605000,"ev":"KXBTCD-26DEC3000","h":"39fbae80aaf7b137","logged":1798608222,"n_cand":0,"s":"hr_no2040_1pe","spot":47950.35,"status":"no_candidate","took":false}
